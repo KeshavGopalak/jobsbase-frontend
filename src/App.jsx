@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import SignIn from "./Components/main/SignIn.jsx";
+import SignIn from "./Components/main/Signin.jsx";
 import AboutUs from "./Components/main/AboutUs.jsx";
 import BusinessHome from "./Components/BusinessHome/HomePage.jsx";
 import Profile from "./Components/home/Profile.jsx";
