@@ -1,0 +1,201 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+body, html {
+  margin: 0;
+  padding: 0;
+  font-family: 'Poppins', sans-serif;
+  background-color: #f5f7fa;
+  color: #333;
+}
+
+.content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.wrapped {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+.wideo {
+  flex: 1 1 65%;
+  background: #fff;
+  border-radius: 1rem;
+  padding: 1rem;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+}
+
+.wideo-recmnds {
+  flex: 1 1 30%;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sections {
+  background: #fff;
+  border-radius: 1rem;
+  padding: 1rem;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+}
+
+.img-fluid {
+  max-width: 100%;
+  border-radius: 0.75rem;
+}
+
+.vidlogo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.joblogo {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #4a4a4a;
+}
+
+.verif {
+  width: 24px;
+  height: 24px;
+}
+
+.textunvid {
+  margin-top: 1rem;
+}
+
+.textshtuf {
+  color: #6c757d;
+  margin: 0.25rem 0;
+}
+
+.btnlike, .btncmnt, .showcmnts, .reprtvid, .btun {
+  background: linear-gradient(135deg, #6e8efb, #a777e3);
+  color: white;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.btun:hover {
+  background: linear-gradient(135deg, #5c75df, #915fcd);
+  transform: translateY(-2px);
+}
+
+.cmnttext {
+  width: 100%;
+  margin: 0.5rem 0;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 0.75rem;
+}
+
+.likebtn {
+  margin: 1rem 0;
+}
+
+/* Finish Course Button */
+@keyframes rainbowGlow {
+  0% {
+    filter: hue-rotate(0deg);
+    transform: translateX(0);
+  }
+  50% {
+    filter: hue-rotate(180deg);
+    transform: translateX(8px);
+  }
+  100% {
+    filter: hue-rotate(360deg);
+    transform: translateX(0);
+  }
+}
+
+@keyframes rainbowGlowHover {
+  0% {
+    filter: hue-rotate(360deg);
+    transform: translateX(0);
+  }
+  50% {
+    filter: hue-rotate(180deg);
+    transform: translateX(-12px);
+  }
+  100% {
+    filter: hue-rotate(0deg);
+    transform: translateX(0);
+  }
+}
+
+.finish-course-button {
+  background: linear-gradient(90deg, #ff8a00, #e52e71, #6e8efb, #a777e3, #ff8a00);
+  background-size: 300% 300%;
+  color: white;
+  padding: 12px 25px;
+  font-size: 1.1rem;
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  box-shadow: 0 0 15px rgba(229, 46, 113, 0.6), 0 0 30px rgba(255, 138, 0, 0.6);
+  animation: rainbowGlow 6s ease-in-out infinite;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.finish-course-button:hover {
+  animation: rainbowGlowHover 1.5s ease-in-out infinite;
+  transform: scale(1.05);
+  box-shadow: 0 0 25px rgba(229, 46, 113, 0.8), 0 0 40px rgba(255, 138, 0, 0.8);
+}
+
+body.dark-mode {
+  background-color: #121212;
+  color: #e0e0e0;
+}
+
+body.dark-mode .wideo,
+body.dark-mode .sections {
+  background-color: #1e1e1e;
+  color: #ccc;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+}
+
+body.dark-mode .wideo-recmnds {
+  background-color: transparent;
+}
+
+body.dark-mode .joblogo {
+  color: #e0e0e0;
+}
+
+body.dark-mode .textshtuf {
+  color: #999;
+}
+
+body.dark-mode .cmnttext {
+  background-color: #232323;
+  color: #e0e0e0;
+  border: 1px solid #444;
+}
+
+body.dark-mode .btnlike,
+body.dark-mode .btncmnt,
+body.dark-mode .showcmnts,
+body.dark-mode .reprtvid,
+body.dark-mode .btun {
+  background: linear-gradient(135deg, #4b5bba, #7c5fc7);
+  color: #fff;
+}
+
+body.dark-mode .btun:hover {
+  background: linear-gradient(135deg, #3f4ca0, #6949b0);
+}
+
+/* Optional: slightly dim image appearance */
+body.dark-mode .img-fluid {
+  filter: brightness(0.95);
+}

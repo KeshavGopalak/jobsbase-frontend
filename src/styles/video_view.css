@@ -1,0 +1,134 @@
+/* Container and general layout */
+.video-container {
+  max-width: 900px;
+  margin: 3rem auto;
+  padding: 1rem 2rem;
+  font-family: 'Poppins', sans-serif;
+  color: #333;
+  background: #f9f9ff;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(110, 142, 251, 0.15);
+}
+
+/* Header */
+.video-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.jobbase-title {
+  font-weight: 700;
+  font-size: 2.4rem;
+  color: #6e8efb;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.verified-icon {
+  filter: drop-shadow(0 0 2px #a777e3);
+}
+
+/* Main content layout */
+.video-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.video-link {
+  display: block;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(110, 142, 251, 0.3);
+  transition: box-shadow 0.3s ease;
+}
+
+.video-link:hover {
+  box-shadow: 0 12px 28px rgba(110, 142, 251, 0.5);
+}
+
+/* Video player styles */
+.video-player {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  display: block;
+}
+
+/* Video details */
+.video-details {
+  padding: 1rem 1.5rem;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(110, 142, 251, 0.1);
+  color: #444;
+}
+
+.video-description {
+  font-size: 1.1rem;
+  margin-bottom: 0.6rem;
+  line-height: 1.4;
+}
+
+.video-author {
+  font-weight: 600;
+  margin-bottom: 0.8rem;
+  color: #6e8efb;
+}
+
+.at-symbol {
+  font-weight: 700;
+  margin-right: 0.4rem;
+  color: #a777e3;
+}
+
+.video-meta {
+  font-size: 0.9rem;
+  color: #777;
+  margin: 0.2rem 0;
+}
+body.dark-mode .video-container {
+  background: #1a1a1a;
+  color: #e0e0e0;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+}
+
+body.dark-mode .jobbase-title {
+  color: #91a7ff; /* slightly lighter than #6e8efb */
+}
+
+body.dark-mode .verified-icon {
+  filter: drop-shadow(0 0 2px #9775fa);
+}
+
+body.dark-mode .video-link {
+  box-shadow: 0 6px 18px rgba(91, 121, 219, 0.3);
+}
+
+body.dark-mode .video-link:hover {
+  box-shadow: 0 12px 28px rgba(91, 121, 219, 0.5);
+}
+
+body.dark-mode .video-details {
+  background: #232323;
+  color: #ccc;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+body.dark-mode .video-description {
+  color: #e0e0e0;
+}
+
+body.dark-mode .video-author {
+  color: #91a7ff;
+}
+
+body.dark-mode .at-symbol {
+  color: #c792ea;
+}
+
+body.dark-mode .video-meta {
+  color: #999;
+}
