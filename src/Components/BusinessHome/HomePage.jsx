@@ -1,6 +1,6 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
-import "../../styles/businessHome.css";
+import "../../styles/businesshome.css";
 import BusinessNavbar from "./BusinessNavbar.jsx";
 function BusinessHome() {
   const businessName = "NovaTech Solutions";
