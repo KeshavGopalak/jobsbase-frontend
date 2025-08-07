@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@react-spring/parallax": "^10.0.1",
+    "@tailwindcss/vite": "^4.1.11",
     "axios": "^1.9.0",
     "bootstrap": "^5.3.6",
     "canvas-confetti": "^1.9.3",
@@ -27,10 +28,13 @@
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
     "@vitejs/plugin-react-swc": "^3.8.0",
+    "autoprefixer": "^10.4.21",
     "eslint": "^9.21.0",
     "eslint-plugin-react-hooks": "^5.1.0",
     "eslint-plugin-react-refresh": "^0.4.19",
     "globals": "^15.15.0",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^4.1.11",
     "vite": "^6.2.0"
   }
 }

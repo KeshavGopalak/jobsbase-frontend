@@ -22,7 +22,7 @@ import BusinessUpload from "./Components/BusinessHome/BusinessUpload.jsx";
 import BusinessReport from "./Components/BusinessHome/BusinessReport.jsx";
 import BusinessProfile from "./Components/BusinessHome/BusinessProfile.jsx";
 import JobDetails from "./Components/home/JobDetails.jsx";
-
+import JobApply from "./Components/home/JobApply.jsx";
 async function Request(){
 try{
 const response = await fetch('https://7z5574jm-9000.use.devtunnels.ms/')
@@ -53,6 +53,7 @@ const AuthRedirectRoute = ({ children }) => {
   
   if (email && userType) {
     return <Navigate to={userType === 'business' ? '/business' : '/home'} replace />;
+    
   }
 
   return children;
@@ -65,7 +66,7 @@ const ProtectedRoute = ({ children }) => {
   
   if (!email || !userType) {
     return <Navigate to="/login" />;
-  }
+  } 
 
   // If it's a business user trying to access individual routes, stay on current page
   if (userType === 'business') {
@@ -73,6 +74,18 @@ const ProtectedRoute = ({ children }) => {
   }
 
   return children;
+};
+
+// Root Redirect Component - Handles redirection for the root path
+const RootRedirect = () => {
+  const email = getSessionValue('email');
+  const userType = getSessionValue('ut');
+  
+  if (email && userType) {
+    return <Navigate to={userType === 'business' ? '/business' : '/home'} replace />;
+  }
+  
+  return <Home />;
 };
 
 // Business Protected Route Component
@@ -108,7 +121,7 @@ function App() {
         <BrowserRouter>
           <Routes>
             {/* Public routes */}
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<RootRedirect />} />
             <Route path="/login" element={<AuthRedirectRoute><SignIn /></AuthRedirectRoute>} />
             <Route path="/individual-signup" element={<AuthRedirectRoute><SignUp/></AuthRedirectRoute>}/>
             <Route path="/business-signup" element={<AuthRedirectRoute><SignUpBusi/></AuthRedirectRoute>}/>
@@ -122,6 +135,7 @@ function App() {
             <Route path="/home" element={<ProtectedRoute><SignedInHomePage/></ProtectedRoute>}/>
             <Route path="/jobs" element={<ProtectedRoute><Jobs/></ProtectedRoute>}/>
             <Route path="/jobs/:id" element={<ProtectedRoute><JobDetails/></ProtectedRoute>}/>
+            <Route path="/apply/:id" element={<ProtectedRoute><JobApply/></ProtectedRoute>}/>
             <Route path="/notifications" element={<ProtectedRoute><Notifications/></ProtectedRoute>}/>
             <Route path="/upload" element={<ProtectedRoute><Upload/></ProtectedRoute>}/>
             <Route path="/report" element={<ProtectedRoute><Report/></ProtectedRoute>}/>

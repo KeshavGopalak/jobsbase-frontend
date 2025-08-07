@@ -40,7 +40,7 @@ function Navb({ userName = "User" }) {
     localStorage.setItem("darkMode", newMode.toString());
   };
 const userData = JSON.parse(localStorage.getItem("user"));
-const hey = userData?.firstname || "User";
+const hey = userData || "User";
   return (
 <>
 

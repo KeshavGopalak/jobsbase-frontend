@@ -65,7 +65,7 @@ function PostJob() {
 
           <label>
             Salary Range (Optional)
-            <input type="text" placeholder="e.g., $60,000 - $80,000" />
+            <input type="number" placeholder="e.g., $60,000 - $80,000" />
           </label>
 
           <button type="submit" className="submit-btn">Submit Job</button>

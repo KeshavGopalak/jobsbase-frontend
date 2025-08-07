@@ -10,7 +10,8 @@ function Profile() {
   const [file, setFile] = useState(null); // for uploading
   const [error, setError] = useState("");
   const [animatePic, setAnimatePic] = useState(false);
-
+  const userData = localStorage.getItem("user") ? JSON.parse(localStorage.getItem("user")) : null;
+console.log('LocalStorage user:', userData);  
   // Fetch user data when component mounts
   useEffect(() => {
     const fetchUserData = async () => {
@@ -95,6 +96,8 @@ function Profile() {
       }
 
       const userData = JSON.parse(localStorage.getItem("user"));
+      alert("User Data: " + JSON.stringify(userData));
+      console.log("User Data:", userData);
       if (!userData || !userData._id) {
         setError("User not found. Please login again.");
         return;

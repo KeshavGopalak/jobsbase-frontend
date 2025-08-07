@@ -5,6 +5,8 @@ function Logout() {
     // Perform logout when component mounts
     sessionStorage.removeItem('email');
     sessionStorage.removeItem('ut');
+    sessionStorage.removeItem('user');
+    sessionStorage.removeItem('darkMode');
     window.location.href = '/';
   }, []); // Empty dependency array means this runs once when component mounts
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { NavLink } from "react-router-dom";
 import { useParams } from "react-router-dom";
 import Navb from "./HomeNav";
 import "../../styles/JobDetails.css";
@@ -8,6 +9,7 @@ function JobDetails() {
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  alert("Job ID: " + id); // Debugging line to check the job ID
 
   useEffect(() => {
     const fetchJobDetails = async () => {
@@ -75,20 +77,22 @@ function JobDetails() {
             <h1>{job.title}</h1>
             <div className="company-info">
               <h2>{job.name}</h2>
+              <br />
+              
               <p className="location">{job.location}</p>
             </div>
             {job.salary && <p className="salary">Salary: ${job.salary}</p>}
           </div>
 
           <div className="job-section">
-            <h3>Description</h3>
-            <p>{job.description}</p>
+            {/* <h3>Description</h3> */}
+            <p className="job-description">{job.description}</p>
           </div>
 
           <div className="job-section">
             <h3>Required Skills</h3>
             <div className="skills-container">
-              <p>
+              <p className="skill-container">
                 {job.skills || "No skills listed"}
                 {/* {job.skills.map((skill, index) => (
                   // <span key={index} className="skill-tag">
@@ -100,7 +104,7 @@ function JobDetails() {
           </div>
 
           <div className="action-buttons">
-            <button className="apply-button">Apply Now</button>
+            <NavLink to={`/apply/${id}`} className="apply-button">Apply Now</NavLink>
             <button className="share-button">Share Job</button>
             <button onClick={saveJobs} className="save-button">Save Job</button>
 
