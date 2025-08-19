@@ -1,0 +1,153 @@
+/* Container */
+.job-apply-container {
+  max-width: 700px;
+  margin: 3rem auto 5rem;
+  padding: 2.5rem 2rem;
+  background-color: #f9f9ff;
+  border-radius: 15px;
+  box-shadow: 0 8px 25px rgba(110, 142, 251, 0.15);
+  font-family: 'Poppins', sans-serif;
+  color: #222;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.job-apply-container h1 {
+  text-align: center;
+  font-weight: 700;
+  color: #6e8efb;
+  margin-bottom: 2rem;
+}
+
+/* Form */
+.job-apply-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.job-apply-form label {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+  font-size: 1rem;
+  color: #444;
+}
+
+.job-apply-form input[type="text"],
+.job-apply-form input[type="email"],
+.job-apply-form input[type="tel"],
+.job-apply-form input[type="number"],
+.job-apply-form textarea {
+  margin-top: 0.5rem;
+  padding: 0.6rem 1rem;
+  border: 1.8px solid #d1d9ff;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: border-color 0.3s ease;
+  color: #222;
+  background-color: white;
+  outline-offset: 2px;
+}
+
+.job-apply-form input[type="checkbox"] {
+  margin-top: 0.8rem;
+  width: 18px;
+  height: 18px;
+  accent-color: #6e8efb;
+}
+
+.job-apply-form input[type="text"]:focus,
+.job-apply-form input[type="email"]:focus,
+.job-apply-form input[type="tel"]:focus,
+.job-apply-form input[type="number"]:focus,
+.job-apply-form textarea:focus {
+  border-color: #6e8efb;
+  outline: none;
+}
+
+/* Textarea */
+.job-apply-form textarea {
+  resize: vertical;
+}
+
+/* Submit button */
+.submit-btn {
+  margin-top: 2rem;
+  padding: 0.75rem 1.8rem;
+  background: linear-gradient(135deg, #6e8efb, #a777e3);
+  color: white;
+  font-weight: 700;
+  font-size: 1.1rem;
+  border: none;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.2s ease;
+  user-select: none;
+}
+
+.submit-btn:hover {
+  background: linear-gradient(135deg, #5a72db, #8e5fd1);
+  transform: translateY(-3px);
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .job-apply-container {
+    margin: 2rem 1rem 4rem;
+    padding: 2rem 1rem;
+  }
+
+  .job-apply-form label {
+    font-size: 0.95rem;
+  }
+
+  .submit-btn {
+    font-size: 1rem;
+  }
+}
+
+/* === DARK MODE === */
+body.dark-mode .job-apply-container {
+  background-color: #1f1f1f;
+  color: #ddd;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+}
+
+body.dark-mode .job-apply-container h1 {
+  color: #ffd369;
+}
+
+body.dark-mode .job-apply-form label {
+  color: #ccc;
+}
+
+body.dark-mode .job-apply-form input[type="text"],
+body.dark-mode .job-apply-form input[type="email"],
+body.dark-mode .job-apply-form input[type="tel"],
+body.dark-mode .job-apply-form input[type="number"],
+body.dark-mode .job-apply-form textarea {
+  background-color: #2a2a2a;
+  border-color: #555;
+  color: #eee;
+}
+
+body.dark-mode .job-apply-form input[type="text"]:focus,
+body.dark-mode .job-apply-form input[type="email"]:focus,
+body.dark-mode .job-apply-form input[type="tel"]:focus,
+body.dark-mode .job-apply-form input[type="number"]:focus,
+body.dark-mode .job-apply-form textarea:focus {
+  border-color: #ffd369;
+  outline: none;
+  background-color: #333;
+}
+
+body.dark-mode .submit-btn {
+  background: linear-gradient(135deg, #ffd369, #ff8a00);
+  color: #121212;
+}
+
+body.dark-mode .submit-btn:hover {
+  background: linear-gradient(135deg, #e6be1a, #cc6f00);
+  transform: translateY(-3px);
+}

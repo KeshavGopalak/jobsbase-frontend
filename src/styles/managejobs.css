@@ -1,0 +1,97 @@
+/* ================= MANAGE JOBS ================= */
+
+/* Page Container */
+.container {
+  font-family: 'Poppins', sans-serif;
+  max-width: 1200px;
+  margin: auto;
+}
+
+/* Page Title */
+h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 2rem;
+  color: #2c3e50;
+  text-align: center;
+}
+
+/* Job List Grid */
+.job-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+/* Job Card */
+.job-card {
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+  border: 1px solid #e0e0e0;
+}
+
+.job-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+  background: #f7f8fc;
+}
+
+/* Card Body */
+.job-card .card-body {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+}
+
+/* Job Title */
+.job-card .card-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  color: #34495e;
+}
+
+/* Job Description */
+.job-card .card-text {
+  font-size: 0.95rem;
+  color: #6c7a89;
+  margin-bottom: 1rem;
+  flex-grow: 1;
+  line-height: 1.4;
+}
+
+/* View More Button */
+.job-card .btn {
+  border-radius: 12px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.job-card .btn:hover {
+  background-color: #2575fc;
+  color: #fff;
+  border-color: #2575fc;
+  transform: translateY(-2px);
+}
+
+/* Loading Spinner */
+.spinner-border {
+  width: 3rem;
+  height: 3rem;
+}
+
+/* Error Alert */
+.alert-danger {
+  border-radius: 12px;
+  font-weight: 500;
+  padding: 1rem 1.5rem;
+}
+
+/* No Jobs Text */
+.text-muted {
+  font-size: 1.1rem;
+  margin-top: 2rem;
+}
+/* ================= MANAGE JOBS END ================= */

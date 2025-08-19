@@ -65,12 +65,13 @@
 }
 
 /* Skills container */
-/* .skills-container {
+.skills-container {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin: auto;
-} */
+  justify-content: center;
+  margin-top: 0.3rem;
+}
 
 .skill-tag {
   background-color: #6e8efb;
@@ -80,22 +81,27 @@
   font-size: 0.9rem;
   font-weight: 500;
 }
+
 .salary {
   font-size: 1.1rem;
   font-weight: 600;
   color: #27ae60;
   margin-top: 0.5rem;
 }
+
 /* Buttons */
 .action-buttons {
   display: flex;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 1rem;
   margin-top: 1rem;
+  flex-wrap: wrap;
+  padding-top: 0.5rem;
 }
 
 .apply-button,
-.save-button {
+.save-button,
+.share-button {
   padding: 0.75rem 1.5rem;
   font-size: 1rem;
   font-weight: 600;
@@ -103,6 +109,7 @@
   border-radius: 10px;
   cursor: pointer;
   transition: background 0.3s ease, transform 0.2s ease;
+  user-select: none;
 }
 
 .apply-button {
@@ -116,6 +123,11 @@
   color: #6e8efb;
 }
 
+.share-button {
+  background-color: #f39c12;
+  color: white;
+}
+
 .apply-button:hover {
   background: linear-gradient(135deg, #5a72db, #8e5fd1);
   transform: translateY(-2px);
@@ -127,6 +139,11 @@
   transform: translateY(-2px);
 }
 
+.share-button:hover {
+  background-color: #d48806;
+  transform: translateY(-2px);
+}
+
 /* Error Message */
 .error-message {
   text-align: center;
@@ -135,55 +152,52 @@
   font-size: 1.2rem;
   padding: 2rem 0;
 }
-.share-button {
-  padding: 0.75rem 1.5rem;
-  font-size: 1rem;
-  font-weight: 600;
-  border: none;
-  border-radius: 10px;
-  background-color: #f39c12;
-  color: white;
-  cursor: pointer;
-  transition: background 0.3s ease, transform 0.2s ease;
-}
+
 /* Responsive Design */
 @media (max-width: 768px) {
-    .job-details-container {
-        padding: 1rem;
-    }
+  .job-details-container {
+    padding: 1rem;
+  }
 
-    .job-header h1 {
-        font-size: 2rem;
-    }
+  .job-header h1 {
+    font-size: 2rem;
+  }
 
-    .job-header h2 {
-        font-size: 1.25rem;
-    }
+  .job-header h2 {
+    font-size: 1.25rem;
+  }
 
-    .location,
-    .salary {
-        font-size: 0.9rem;
-    }
+  .location,
+  .salary {
+    font-size: 0.9rem;
+  }
 
-    .job-section h3 {
-        font-size: 1.2rem;
-    }
+  .job-section h3 {
+    font-size: 1.2rem;
+  }
 
-    .job-section p {
-        font-size: 0.95rem;
-    }
+  .job-section p {
+    font-size: 0.95rem;
+  }
 
-    .action-buttons {
-        flex-direction: column;
-        gap: 0.5rem;
-    }
+  .action-buttons {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
 }
 
 /* === DARK MODE SUPPORT === */
 body.dark-mode .job-details-container {
-  background-color: #1f1f1f;
+  background-color: #181818;
   color: #e0e0e0;
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+
+body.dark-mode .job-details-card,
+body.dark-mode .card.bg-body {
+  background-color: #23272b !important;
+  color: #e0e0e0;
+  border-color: #23272b;
 }
 
 body.dark-mode .job-header h1 {
@@ -192,24 +206,76 @@ body.dark-mode .job-header h1 {
 
 body.dark-mode .job-header h2,
 body.dark-mode .location,
-body.dark-mode .job-section h3{
+body.dark-mode .job-section h3 {
   color: #cccccc;
 }
-body.dark-mode .salary {
 
+body.dark-mode .salary {
   color: #2fe77c;
 }
+
 body.dark-mode .job-section .job-description {
   color: #50a2ff;
 }
+
+body.dark-mode .badge.bg-info {
+  background-color: #222e3c !important;
+  color: #7cb7ff !important;
+  border: 1px solid #7cb7ff;
+}
+
+body.dark-mode .btn-warning {
+  background: linear-gradient(135deg, #ffd369, #ff8a00) !important;
+  color: #121212 !important;
+  border: none;
+}
+body.dark-mode .btn-warning:hover {
+  background: linear-gradient(135deg, #ffb84d, #ff8a00) !important;
+  color: #121212 !important;
+}
+body.dark-mode .btn-outline-primary {
+  border-color: #ffd369 !important;
+  color: #ffd369 !important;
+}
+body.dark-mode .btn-outline-primary:hover {
+  background: #ffd369 !important;
+  color: #121212 !important;
+}
+body.dark-mode .btn-outline-success {
+  border-color: #2fe77c !important;
+  color: #2fe77c !important;
+}
+body.dark-mode .btn-outline-success:hover {
+  background: #2fe77c !important;
+  color: #121212 !important;
+}
+body.dark-mode .btn {
+  box-shadow: 0 2px 8px rgba(255, 211, 105, 0.08);
+}
+
+body.dark-mode .job-header h1 {
+  color: #ffd369;
+}
+
+body.dark-mode .job-header h2,
+body.dark-mode .location,
+body.dark-mode .job-section h3 {
+  color: #cccccc;
+}
+
+body.dark-mode .salary {
+  color: #2fe77c;
+}
+
+body.dark-mode .job-section .job-description {
+  color: #50a2ff;
+}
+
 body.dark-mode .apply-button {
   background: linear-gradient(135deg, #ffd369, #ff8a00);
   color: #121212;
 }
-body.dark-mode  .skills-container .skill-container {
-  color: #ff5f5f;
-  
-} 
+
 body.dark-mode .save-button {
   border: 2px solid #ffd369;
   color: #ffd369;
@@ -218,4 +284,13 @@ body.dark-mode .save-button {
 body.dark-mode .save-button:hover {
   background: #ffd369;
   color: #121212;
+}
+
+body.dark-mode .share-button {
+  background-color: #ffb84d;
+  color: #121212;
+}
+
+body.dark-mode .share-button:hover {
+  background-color: #d18b00;
 }

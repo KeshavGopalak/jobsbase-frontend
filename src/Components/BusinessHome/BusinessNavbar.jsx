@@ -32,6 +32,7 @@ function BusinessNavbar() {
         <NavLink to="/business/chat" className="nav-link">Chat with Job Seekers</NavLink>
         <NavLink to="/business/upload" className="nav-link">Upload Course/Video</NavLink>
         <NavLink to="/business/report" className="nav-link">Report Issues</NavLink>
+        <NavLink to="/business/manage-jobs" className="nav-link">Manage Jobs</NavLink>
       </div>
 
       <div className="nav-right">

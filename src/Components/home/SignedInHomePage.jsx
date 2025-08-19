@@ -1,108 +1,164 @@
 import { motion } from "framer-motion";
 import Navb from "./HomeNav";
+import { NavLink } from "react-router-dom";
+import { useEffect, useState } from "react";
 import "../../styles/SignedInHomePage.css";
-import { NavLink, useLocation } from "react-router-dom";
-import { useEffect } from "react";
-import confetti from "canvas-confetti";
+import 'bootstrap/dist/css/bootstrap.min.css';
 
 function SignedInHomePage() {
-  const location = useLocation();
+  const [isDarkMode, setIsDarkMode] = useState(
+    typeof window !== "undefined" && document.body.classList.contains("dark-mode")
+  );
 
   useEffect(() => {
-    if (location.state?.showConfetti) {
-      const duration = 3000;
-      const animationEnd = Date.now() + duration;
+    const observer = new MutationObserver(() => {
+      setIsDarkMode(document.body.classList.contains("dark-mode"));
+    });
+    observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
 
-      const interval = setInterval(() => {
-        const timeLeft = animationEnd - Date.now();
+  const userData = JSON.parse(localStorage.getItem("user"));
+  const hey = userData?.firstname || "User";
 
-        if (timeLeft <= 0) {
-          clearInterval(interval);
-          return;
-        }
+  const quickLinks = [
+    { 
+      path: "/jobs", 
+      label: "Browse Jobs", 
+      icon: "bi-briefcase-fill",
+      description: "Find your next opportunity"
+    },
+    { 
+      path: "/upload", 
+      label: "Upload Content", 
+      icon: "bi-cloud-upload-fill",
+      description: "Share courses & videos"
+    },
+    { 
+      path: "/chat", 
+      label: "Business Chat", 
+      icon: "bi-chat-dots-fill",
+      description: "Connect with employers"
+    },
+    { 
+      path: "/follow", 
+      label: "Network", 
+      icon: "bi-people-fill",
+      description: "Follow businesses & people"
+    },
+  ];
 
-        confetti({
-          particleCount: 5,
-          angle: 90,
-          spread: 60,
-          origin: { x: 0.5, y: 1 },
-          gravity: 0.5,
-        });
-      }, 250);
+  const feedItems = [
+    {
+      title: "New AI Course Launched!",
+      description: "Learn the latest in artificial intelligence",
+      time: "2 hours ago",
+      type: "course"
+    },
+    {
+      title: "Networking Event This Friday",
+      description: "Join us for professional networking",
+      time: "1 day ago",
+      type: "event"
+    },
+    {
+      title: "12 New Jobs Posted Today!",
+      description: "Fresh opportunities in tech and design",
+      time: "3 hours ago",
+      type: "jobs"
     }
-  }, [location.state]);
-const userData = JSON.parse(localStorage.getItem("user"));
-const hey = userData || "User";
-// alert(userData?.firstname);
+  ];
+
   return (
     <>
       <Navb />
-      <motion.div
-        className="dashboard-container"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1 }}
-      >
-        <section className="hero-section">
-          <motion.h1
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            Hey, {hey}!
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.8 }}
-          >
-            Your career journey starts here. Let’s make it happen!
-          </motion.p>
+      <main className={`container py-5 ${isDarkMode ? "dark-mode" : ""}`}>
+        {/* Hero Section */}
+        <motion.section 
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="card shadow-lg text-center mb-5 p-5 bg-body rounded"
+        >
+          <h1 className="display-4 fw-bold text-primary mb-3">
+            Hey, {hey}! 👋
+          </h1>
+          <p className="lead text-secondary mb-0">
+            Your career journey starts here. Explore and apply with ease!
+          </p>
+        </motion.section>
+
+        {/* Quick Links */}
+        <section className="mb-5">
+          <h2 className="h4 fw-bold mb-4 text-center">Quick Actions</h2>
+          <div className="row g-4">
+            {quickLinks.map((link, index) => (
+              <motion.div
+                key={index}
+                className="col-sm-6 col-lg-3"
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+                whileHover={{ y: -5 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <NavLink
+                  to={link.path}
+                  className="card shadow-lg h-100 text-decoration-none bg-body rounded"
+                >
+                  <div className="card-body text-center p-4">
+                    <i className={`bi ${link.icon} text-primary fs-1 mb-3`}></i>
+                    <h3 className="h6 fw-bold mb-2">{link.label}</h3>
+                    <p className="text-muted small mb-0">{link.description}</p>
+                  </div>
+                </NavLink>
+              </motion.div>
+            ))}
+          </div>
         </section>
 
-        <section className="quick-links">
-          {[
-            { path: "/jobs", label: "Jobs" },
-            { path: "/upload", label: "Upload Course/Video" },
-            { path: "/chat", label: "Chat with Businesses" },
-            { path: "/follow", label: "Follow Businesses and Individuals" }
-          ].map((link, index) => (
-            <motion.div
-              key={index}
-              className="card"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <NavLink to={link.path}>{link.label}</NavLink>
-            </motion.div>
-          ))}
+        {/* Feed Section */}
+        <section>
+          <h2 className="h4 fw-bold mb-4">Latest Updates</h2>
+          <div className="row g-3">
+            {feedItems.map((item, index) => (
+              <motion.div
+                key={index}
+                className="col-12"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+                whileHover={{ x: 5 }}
+              >
+                <div className="card shadow-lg bg-body rounded">
+                  <div className="card-body p-4">
+                    <div className="d-flex align-items-start">
+                      <div className="flex-shrink-0 me-3">
+                        <span className={`badge ${
+                          item.type === 'course' ? 'bg-info' :
+                          item.type === 'event' ? 'bg-warning' : 'bg-success'
+                        } px-3 py-2`}>
+                          {item.type === 'course' && <i className="bi bi-book-fill me-1"></i>}
+                          {item.type === 'event' && <i className="bi bi-calendar-event-fill me-1"></i>}
+                          {item.type === 'jobs' && <i className="bi bi-briefcase-fill me-1"></i>}
+                          {item.type.charAt(0).toUpperCase() + item.type.slice(1)}
+                        </span>
+                      </div>
+                      <div className="flex-grow-1">
+                        <h3 className="h6 fw-bold text-primary mb-1">{item.title}</h3>
+                        <p className="text-muted mb-1">{item.description}</p>
+                        <small className="text-secondary">
+                          <i className="bi bi-clock-fill me-1"></i>{item.time}
+                        </small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
         </section>
-
-        <section className="feed">
-          <h2>Latest Updates</h2>
-          <motion.div
-            className="feed-item"
-            whileHover={{ scale: 1.02 }}
-            transition={{ duration: 0.3 }}
-          >
-            New AI course launched!
-          </motion.div>
-          <motion.div
-            className="feed-item"
-            whileHover={{ scale: 1.02 }}
-            transition={{ duration: 0.3 }}
-          >
-            Join the Networking Event on Friday.
-          </motion.div>
-          <motion.div
-            className="feed-item"
-            whileHover={{ scale: 1.02 }}
-            transition={{ duration: 0.3 }}
-          >
-            12 new jobs posted today!
-          </motion.div>
-        </section>
-      </motion.div>
+      </main>
     </>
   );
 }

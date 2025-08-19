@@ -10,7 +10,7 @@ function BusinessHome() {
       <BusinessNavbar />
       <main className="business-home">
         <section className="welcome-section">
-          <h1 className="welcome-title">Welcome back, {businessName} 👋</h1>
+          <h1 className="welcome-title">Welcome back, {businessName}</h1>
           
           <p className="welcome-subtext">
             Manage your postings, connect with talents, and track your success.

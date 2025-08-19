@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import BusinessNavbar from "../BusinessHome/BusinessNavbar.jsx";
 import "../../styles/businessupload.css";
 
@@ -6,18 +6,28 @@ function BusinessUpload() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [file, setFile] = useState(null);
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  // Dark mode detection
+  useEffect(() => {
+    setIsDarkMode(document.body.classList.contains("dark-mode"));
+    const observer = new MutationObserver(() => {
+      setIsDarkMode(document.body.classList.contains("dark-mode"));
+    });
+    observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // For now just alert the data; no backend
     alert(`Title: ${title}\nDescription: ${description}\nFile: ${file ? file.name : "No file selected"}`);
   };
 
   return (
     <>
       <BusinessNavbar />
-      <div className="upload-container">
-        <h1>Upload Course or Video</h1>
+      <div className={`upload-container ${isDarkMode ? "dark" : ""}`}>
+        <h1 className="upload-title">Upload Course or Video</h1>
         <form className="upload-form" onSubmit={handleSubmit}>
           <label htmlFor="title">Title:</label>
           <input
@@ -48,7 +58,7 @@ function BusinessUpload() {
             required
           />
 
-          <button type="submit">Upload</button>
+          <button type="submit" className="upload-btn">Upload</button>
         </form>
       </div>
     </>

@@ -23,6 +23,10 @@ import BusinessReport from "./Components/BusinessHome/BusinessReport.jsx";
 import BusinessProfile from "./Components/BusinessHome/BusinessProfile.jsx";
 import JobDetails from "./Components/home/JobDetails.jsx";
 import JobApply from "./Components/home/JobApply.jsx";
+import ManageApplicants from "./Components/BusinessHome/ManageApplicants.jsx";
+import ManageJobs from "./Components/BusinessHome/ManageJobs.jsx";
+import TestingGrounds from "./Components/BusinessHome/TestingGrounds.jsx";
+
 async function Request(){
 try{
 const response = await fetch('https://7z5574jm-9000.use.devtunnels.ms/')
@@ -149,7 +153,10 @@ function App() {
             <Route path="/business/profile" element={<BusinessProtectedRoute><BusinessProfile /></BusinessProtectedRoute>} />
             <Route path="/business/upload" element={<BusinessProtectedRoute><BusinessUpload /></BusinessProtectedRoute>} />
             <Route path="/business/report" element={<BusinessProtectedRoute><BusinessReport /></BusinessProtectedRoute>} />
+            <Route path="/business/manage-applicants" element={<BusinessProtectedRoute><ManageApplicants /></BusinessProtectedRoute>} />
+            <Route path="/business/manage-jobs" element={<BusinessProtectedRoute><ManageJobs /></BusinessProtectedRoute>} />
             {/* Fallback route */}
+            <Route path="/business/testing-grounds" element={<BusinessProtectedRoute><TestingGrounds /></BusinessProtectedRoute>} />
           </Routes>
         </BrowserRouter>
       </div>

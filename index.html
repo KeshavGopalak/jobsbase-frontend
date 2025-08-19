@@ -34,7 +34,7 @@
       border: none;
       cursor: pointer;
       background-color: #828181;
-      /* lighter grey */
+    
       color: #232323;
       transition: all 0.3s ease;
     }
@@ -109,5 +109,10 @@
   <div id="root"></div>
   <script type="module" src="src/main.jsx"></script>
 </body>
-
+<script>
+  if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark-mode");
+  }
+</script>
 </html>
+

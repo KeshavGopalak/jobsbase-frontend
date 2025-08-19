@@ -1,309 +1,216 @@
-/* jobs.css */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
-
+/* === General Page Layout === */
 .jobs-page {
-  max-width: 1000px;
-  margin: 3rem auto;
-  padding: 0 2rem 3rem;
   font-family: 'Poppins', sans-serif;
-  color: #222;
+  padding: 2rem;
+  background: #f9f9ff;
+  color: #333;
+  min-height: 100vh;
+  animation: fadeIn 0.6s ease-in-out;
 }
 
+/* Hero Section */
 .jobs-hero {
   text-align: center;
-  margin-bottom: 3rem;
-  animation: fadeSlideIn 0.8s ease forwards;
-  position: relative;
-}
-
-.filter-container {
-  position: absolute;
-  top: 0;
-  right: 0;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  overflow: hidden;
-}
-
-.filter-text {
-  opacity: 0;
-  transform: translateX(20px);
-  transition: all 0.3s ease;
-  margin-right: 8px;
-  font-size: 1rem;
-  color: #555;
-}
-
-.filter-container:hover .filter-text {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-.filter-icon {
-  color: #555;
-  transition: transform 0.3s ease;
-}
-
-.filter-container:hover .filter-icon {
-  transform: rotate(15deg);
+  margin-bottom: 2.5rem;
 }
 
 .jobs-hero h1 {
-  font-size: 2.8rem;
+  font-size: 2.5rem;
   font-weight: 700;
-  margin-bottom: 0.5rem;
-  color: #000000;
+  background: linear-gradient(135deg, #6e8efb, #a777e3);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .jobs-hero p {
-  font-size: 1.25rem;
+  font-size: 1.1rem;
   color: #555;
+  margin-top: 0.5rem;
 }
 
+/* Filters Section */
 .filters-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
   margin-bottom: 2rem;
-  background: white;
-  padding: 1.5rem;
-  border-radius: 10px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  align-items: center;
 }
 
 .search-bar {
-  margin-bottom: 1rem;
+  width: 100%;
+  max-width: 600px;
 }
 
 .search-input {
   width: 100%;
-  padding: 0.8rem 1rem;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  border: 2px solid #6e8efb;
   font-size: 1rem;
   outline: none;
-  transition: border-color 0.3s;
+  transition: all 0.3s ease;
 }
 
 .search-input:focus {
-  border-color: #4a90e2;
+  border-color: #a777e3;
+  box-shadow: 0 0 8px rgba(110, 142, 251, 0.3);
 }
 
 .filters {
   display: flex;
-  gap: 1rem;
   flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
 }
 
 .filter-select {
-  padding: 0.6rem 1rem;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  font-size: 0.9rem;
-  outline: none;
-  background: white;
-  min-width: 150px;
-  cursor: pointer;
-  transition: border-color 0.3s;
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  border: 2px solid #ddd;
+  font-size: 1rem;
+  transition: border 0.3s ease, box-shadow 0.3s ease;
 }
 
 .filter-select:focus {
-  border-color: #4a90e2;
+  border-color: #6e8efb;
+  box-shadow: 0 0 6px rgba(110, 142, 251, 0.2);
 }
 
+/* Jobs Grid */
 .jobs-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
 }
 
+/* Job Card */
 .job-card {
   background: white;
+  padding: 1.5rem;
   border-radius: 15px;
-  padding: 2rem 1.8rem;
-  box-shadow: 0 6px 15px rgba(126, 126, 126, 0.15);
-  transition: box-shadow 0.3s ease, transform 0.3s ease;
-  cursor: pointer;
-  animation: fadeSlideIn 0.8s ease forwards;
+  box-shadow: 0 6px 20px rgba(110, 142, 251, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  position: relative;
+  overflow: hidden;
+  animation: fadeUp 0.6s ease-in-out;
 }
 
 .job-card:hover {
-  box-shadow: 0 12px 25px rgba(214, 223, 251, 0.35);
   transform: translateY(-6px);
+  box-shadow: 0 12px 28px rgba(110, 142, 251, 0.2);
 }
 
 .job-card h2 {
-  margin: 0 0 0.6rem 0;
-  color: #575757;
-  font-weight: 600;
   font-size: 1.4rem;
+  font-weight: 700;
+  color: #6e8efb;
 }
 
-.job-card .description {
-  color: #666;
-  font-size: 0.9rem;
-  margin: 0.8rem 0;
-  line-height: 1.4;
+.job-card .company {
+  font-weight: 600;
+  color: #777;
 }
 
-.job-card .skills {
-  color: #4a90e2;
-  font-size: 0.9rem;
-  margin: 0.5rem 0;
+.job-card .location {
+  font-size: 0.95rem;
+  color: #888;
 }
 
 .job-card .salary {
-  color: #2ecc71;
   font-weight: 600;
-  font-size: 1rem;
-  margin: 0.5rem 0;
+  color: #27ae60;
+}
+
+.job-card .skills {
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.job-card .description {
+  font-size: 0.95rem;
+  color: #444;
+  line-height: 1.5;
 }
 
 .job-card .posted-date {
-  color: #888;
   font-size: 0.8rem;
-  margin: 0.5rem 0;
+  color: #999;
 }
 
-.company {
-  font-size: 1.1rem;
-  font-weight: 500;
-  color: #888;
-  margin-bottom: 0.3rem;
-  user-select: none;
-}
-
-.location {
-  font-size: 1rem;
-  font-style: italic;
-  color: #aaa;
-  margin-bottom: 1.2rem;
-  user-select: none;
-}
-
+/* Apply Button */
 .apply-btn {
-  background: rgb(249, 249, 154);
-  color: black;
+  margin-top: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: linear-gradient(135deg, #6e8efb, #a777e3);
+  color: white;
   font-weight: 600;
-  font-size: 1rem;
-  padding: 0.55rem 1.5rem;
   border: none;
-  border-radius: 30px;
+  border-radius: 10px;
   cursor: pointer;
-  transition: background 0.4s ease, transform 0.3s ease;
-  user-select: none;
+  transition: background 0.3s ease, transform 0.2s ease;
 }
 
 .apply-btn:hover {
-  transform: scale(1.05);
+  background: linear-gradient(135deg, #5a72db, #8e5fd1);
+  transform: translateY(-2px);
 }
 
-@keyframes fadeSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(15px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+/* === Dark Mode Support === */
 body.dark-mode .jobs-page {
-  background-color: #141414;
-  color: #b0b0b0;
-}
-body.dark-mode .jobs-hero h1 {
-  color: #ffd369;
-}
-body.dark-mode .job-card {
-  background: #1a1a1a;
-  color: #b0b0b0;
-  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
-}
-body.dark-mode .job-card:hover {
-  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3);
-}
-body.dark-mode .apply-btn {
-  background: #5a5a5a74;
-  color: #fff;
-}
-body.dark-mode .apply-btn:hover {
-  background: #7876005f;
-  transform: scale(1.05);
-}
-body.dark-mode .apply-btn:active {
-  transform: scale(0.95);
-}
-body.dark-mode .company,
-body.dark-mode .location {
-  color: #b0b0b0;
-}
-body.dark-mode .jobs-hero p {
-  color: #b0b0b0;
+  background: #181818;
+  color: #e0e0e0;
 }
 
-/* Dark mode styles for filters section */
-body.dark-mode .filters-section {
-  background: #2a2a2a;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+body.dark-mode .jobs-hero p {
+  color: #ccc;
 }
 
 body.dark-mode .search-input {
-  background: #1a1a1a;
-  border-color: #404040;
-  color: #b0b0b0;
-}
-
-body.dark-mode .search-input:focus {
-  border-color: #ffd369;
+  background: #23272b;
+  border-color: #444;
+  color: #e0e0e0;
 }
 
 body.dark-mode .filter-select {
-  background: #1a1a1a;
-  border-color: #404040;
-  color: #b0b0b0;
+  background: #23272b;
+  border-color: #444;
+  color: #e0e0e0;
 }
 
-body.dark-mode .filter-select:focus {
-  border-color: #ffd369;
+body.dark-mode .job-card {
+  background: #23272b;
+  color: #e0e0e0;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
 }
 
-body.dark-mode .filter-select option {
-  background: #1a1a1a;
-  color: #b0b0b0;
-}
-
-/* Dark mode styles for job cards */
-body.dark-mode .jobs-grid {
-  background: #1a1a1a;
-  padding: 2rem;
-  border-radius: 15px;
-}
-
-body.dark-mode .jobs-grid .job-card {
-  background: #2a2a2a;
-  color: #b0b0b0;
-  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
-}
-
-body.dark-mode .jobs-grid .job-card:hover {
-  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3);
-}
-
-body.dark-mode .jobs-grid .job-card h2 {
+body.dark-mode .job-card h2 {
   color: #ffd369;
 }
 
-body.dark-mode .job-card .description {
-  color: #9a9a9a;
-}
-
-body.dark-mode .job-card .skills {
-  color: #7cb7ff;
-}
-
 body.dark-mode .job-card .salary {
-  color: #2ecc71;
+  color: #2fe77c;
 }
 
-body.dark-mode .job-card .posted-date {
-  color: #777;
+body.dark-mode .apply-btn {
+  background: linear-gradient(135deg, #ffd369, #ff8a00);
+  color: #121212;
+}
+
+body.dark-mode .apply-btn:hover {
+  background: linear-gradient(135deg, #ffb84d, #ff8a00);
+}
+
+/* === Animations === */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
 }

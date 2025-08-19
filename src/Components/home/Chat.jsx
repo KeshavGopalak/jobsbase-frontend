@@ -1,24 +1,38 @@
 import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import Navb from "./HomeNav";
 import "../../styles/chat.css";
+import 'bootstrap/dist/css/bootstrap.min.css';
 
 const businessChats = {
   "TechNova": [
-    { id: 1, sender: "business", text: "Welcome to TechNova! How can we help?" },
+    { id: 1, sender: "business", text: "Welcome to TechNova! How can we help?", time: "10:00 AM" },
   ],
   "CreativeBits": [
-    { id: 1, sender: "business", text: "CreativeBits here. What do you need assistance with?" },
+    { id: 1, sender: "business", text: "CreativeBits here. What do you need assistance with?", time: "10:00 AM" },
   ],
   "CloudCore": [
-    { id: 1, sender: "business", text: "CloudCore support at your service!" },
+    { id: 1, sender: "business", text: "CloudCore support at your service!", time: "10:00 AM" },
   ],
 };
 
 const Chat = () => {
-  
   const [currentBusiness, setCurrentBusiness] = useState("TechNova");
   const [messages, setMessages] = useState(businessChats[currentBusiness]);
   const [input, setInput] = useState("");
+  const [newMessageId, setNewMessageId] = useState(null);
+  const [isDarkMode, setIsDarkMode] = useState(
+    typeof window !== "undefined" && document.body.classList.contains("dark-mode")
+  );
+
+  // Dark mode observer
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setIsDarkMode(document.body.classList.contains("dark-mode"));
+    });
+    observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
 
   const handleBusinessChange = (e) => {
     const selected = e.target.value;
@@ -27,24 +41,25 @@ const Chat = () => {
     setInput("");
   };
 
-  const [newMessageId, setNewMessageId] = useState(null);
-
   const handleSend = () => {
     if (!input.trim()) return;
-    const newMsg = { id: messages.length + 1, sender: "user", text: input.trim() };
+    const newMsg = { 
+      id: messages.length + 1, 
+      sender: "user", 
+      text: input.trim(),
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
 
     setMessages((msgs) => [...msgs, newMsg]);
     setNewMessageId(newMsg.id);
     setInput("");
   };
 
-  // After adding a new message, remove the 'new' class after the animation duration
   useEffect(() => {
     if (newMessageId === null) return;
     const timer = setTimeout(() => {
       setNewMessageId(null);
-    }, 300); // matches CSS transition duration
-
+    }, 300);
     return () => clearTimeout(timer);
   }, [newMessageId]);
 
@@ -55,43 +70,120 @@ const Chat = () => {
   return (
     <>
       <Navb />
-      <main className="chat-container">
-        <h1 className="chat-title">Chat with Businesses</h1>
+      <main className={`container py-5 ${isDarkMode ? "dark-mode" : ""}`}>
+        {/* Header */}
+        <motion.header 
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="text-center mb-4"
+        >
+          <h1 className="display-5 fw-bold text-primary mb-3">Chat with Businesses</h1>
+          <p className="lead text-secondary">Connect directly with potential employers</p>
+        </motion.header>
 
-        <div className="business-selector">
-          <label htmlFor="business-select">Select Business:</label>
-          <select
-            id="business-select"
-            value={currentBusiness}
-            onChange={handleBusinessChange}
-          >
-            {Object.keys(businessChats).map((business) => (
-              <option key={business} value={business}>
-                {business}
-              </option>
-            ))}
-          </select>
-        </div>
+        <div className="row justify-content-center">
+          <div className="col-lg-8">
+            {/* Business Selector */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="card shadow-lg mb-4 bg-body rounded"
+            >
+              <div className="card-body p-3">
+                <div className="row align-items-center">
+                  <div className="col-sm-3">
+                    <label htmlFor="business-select" className="form-label fw-semibold mb-sm-0">
+                      Chat with:
+                    </label>
+                  </div>
+                  <div className="col-sm-9">
+                    <select
+                      id="business-select"
+                      className="form-select form-select-lg"
+                      value={currentBusiness}
+                      onChange={handleBusinessChange}
+                    >
+                      {Object.keys(businessChats).map((business) => (
+                        <option key={business} value={business}>
+                          {business}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
 
-        <div className="chat-window">
-        {messages.map(({ id, sender, text }) => (
-          <div
-            key={id}
-            className={`chat-message ${sender} ${id === newMessageId ? "new" : ""}`}
-          >
-            <p>{text}</p>
+            {/* Chat Window */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="card shadow-lg bg-body rounded"
+              style={{ height: '500px' }}
+            >
+              {/* Chat Header */}
+              <div className="card-header bg-primary text-white p-3">
+                <div className="d-flex align-items-center">
+                  <div className="bg-success rounded-circle me-3" style={{width: '12px', height: '12px'}}></div>
+                  <h3 className="h6 fw-bold mb-0">{currentBusiness}</h3>
+                  <small className="ms-auto opacity-75">Online</small>
+                </div>
+              </div>
+
+              {/* Messages Area */}
+              <div className="card-body p-0" style={{ height: '380px', overflowY: 'auto' }}>
+                <div className="p-3">
+                  {messages.map(({ id, sender, text, time }) => (
+                    <motion.div
+                      key={id}
+                      initial={id === newMessageId ? { opacity: 0, y: 20 } : false}
+                      animate={id === newMessageId ? { opacity: 1, y: 0 } : false}
+                      transition={{ duration: 0.3 }}
+                      className={`d-flex mb-3 ${sender === 'user' ? 'justify-content-end' : 'justify-content-start'}`}
+                    >
+                      <div className={`d-flex flex-column ${sender === 'user' ? 'align-items-end' : 'align-items-start'}`}>
+                        <div
+                          className={`rounded-3 px-3 py-2 shadow-sm ${
+                            sender === 'user' 
+                              ? 'bg-primary text-white' 
+                              : 'bg-light text-dark border'
+                          }`}
+                          style={{ maxWidth: '75%' }}
+                        >
+                          <p className="mb-0">{text}</p>
+                        </div>
+                        <small className="text-muted mt-1">{time}</small>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Input Area */}
+              <div className="card-footer p-3 bg-light">
+                <div className="input-group">
+                  <input
+                    type="text"
+                    className="form-control form-control-lg"
+                    placeholder={`Message ${currentBusiness}...`}
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                  />
+                  <button
+                    className="btn btn-primary btn-lg px-4"
+                    onClick={handleSend}
+                    disabled={!input.trim()}
+                  >
+                    <i className="bi bi-send-fill"></i>
+                  </button>
+                </div>
+              </div>
+            </motion.div>
           </div>
-        ))}
-      </div>
-        <div className="chat-input-area">
-          <input
-            type="text"
-            placeholder={`Message ${currentBusiness}...`}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-          />
-          <button onClick={handleSend}>Send</button>
         </div>
       </main>
     </>

@@ -5,7 +5,7 @@ async function jobRegi(event) {
   event.preventDefault();
 
   const title = event.target[0].value;
-  const name = event.target[1].value;
+  const name = localStorage.getItem("id");
   const location = event.target[2].value;
   const description = event.target[3].value;
   const skills = event.target[4].value;
