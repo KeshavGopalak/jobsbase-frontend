@@ -5,7 +5,7 @@ import {
   Menu, X, ChevronDown, Briefcase, Bell, Upload,
   MessageCircle, Users, AlertTriangle, User, Moon, Sun
 } from "lucide-react";
-import Logout from "../logout";
+import Logout from "../Logout";
 import "../../styles/HomeNav.css";
 import 'bootstrap/dist/css/bootstrap.min.css';
 
