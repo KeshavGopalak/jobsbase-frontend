@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { NavLink } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Navb from "./HomeNav";
-import "../../styles/jobs.css";
+import "../../styles/Jobs.css";
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 const Jobs = () => {

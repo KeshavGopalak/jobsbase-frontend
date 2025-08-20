@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import "../../styles/upload.css";
+import "../../styles/Upload.css";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import Navb from "./HomeNav";
 
