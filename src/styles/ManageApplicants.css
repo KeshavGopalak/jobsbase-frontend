@@ -1,0 +1,33 @@
+
+.data-container{
+    border: 1px solid #ccc;
+    padding: 1rem;
+    border-radius: 8px;
+    background-color: #fff;
+    box-shadow: 4px 2px 4px rgba(0, 0, 0, 0.2);
+}
+.data-container h2 {
+    margin-bottom: 1rem;
+    color: #333;
+}
+
+.data-container p {
+    margin: 0.5rem 0;
+    color: #666;
+}
+.data-container .description {
+    font-style: italic;
+    color: #999;
+}
+.data-container .salary {
+    font-weight: bold;
+    color: #333;
+}
+body.dark-mode {
+    background-color: #121212;
+    color: #ffffff;
+}
+body.dark-mode .data-container {
+    background-color: #1e1e1e;
+    border-color: #444;
+}

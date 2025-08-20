@@ -153,10 +153,10 @@ function App() {
             <Route path="/business/profile" element={<BusinessProtectedRoute><BusinessProfile /></BusinessProtectedRoute>} />
             <Route path="/business/upload" element={<BusinessProtectedRoute><BusinessUpload /></BusinessProtectedRoute>} />
             <Route path="/business/report" element={<BusinessProtectedRoute><BusinessReport /></BusinessProtectedRoute>} />
-            <Route path="/business/manage-applicants" element={<BusinessProtectedRoute><ManageApplicants /></BusinessProtectedRoute>} />
+            <Route path="/business/manage-applicants/:id" element={<BusinessProtectedRoute><ManageApplicants /></BusinessProtectedRoute>} />
             <Route path="/business/manage-jobs" element={<BusinessProtectedRoute><ManageJobs /></BusinessProtectedRoute>} />
-            {/* Fallback route */}
             <Route path="/business/testing-grounds" element={<BusinessProtectedRoute><TestingGrounds /></BusinessProtectedRoute>} />
+            {/* Fallback route */}
           </Routes>
         </BrowserRouter>
       </div>
