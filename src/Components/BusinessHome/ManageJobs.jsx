@@ -83,10 +83,7 @@ function ManageJobs() {
                   <div className="card-body d-flex flex-column p-4">
                     <header className="mb-3">
                       <h3 className="card-title h5 fw-bold text-primary mb-2">{job.title}</h3>
-                      <p className="text-secondary mb-1">
-                        <i className="bi bi-building me-2"></i>
-                        {job.name || "Company Name"}
-                      </p>
+                      
                       {job.location && (
                         <p className="text-secondary mb-0">
                           <i className="bi bi-geo-alt me-2"></i>
@@ -116,9 +113,7 @@ function ManageJobs() {
                         <i className="bi bi-people-fill me-2"></i>
                         View Applicants
                       </NavLink>
-                      <button className="btn btn-outline-secondary">
-                        <i className="bi bi-three-dots-vertical"></i>
-                      </button>
+                      
                     </div>
                   </div>
                 </motion.div>

@@ -198,7 +198,7 @@ const Jobs = () => {
                 <div className="card-body d-flex flex-column">
                   <header className="mb-3 border-bottom pb-2">
                     <h2 className="h5 fw-bold text-primary mb-1">{job.title}</h2>
-                    <h3 className="h6 text-secondary mb-1">{job.name}</h3>
+                    
                     <p className="mb-1 text-muted">
                       <i className="bi bi-geo-alt-fill me-1"></i>{job.location}
                     </p>

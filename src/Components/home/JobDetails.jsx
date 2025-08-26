@@ -70,7 +70,7 @@ function JobDetails() {
           >
             <header className="mb-4 border-bottom pb-3">
               <h1 className="h3 fw-bold mb-1 text-primary">{job.title}</h1>
-              <h2 className="h5 text-secondary mb-2">{job.name}</h2>
+              
               <p className="location mb-1"><i className="bi bi-geo-alt-fill me-2"></i>{job.location}</p>
               {job.salary && <p className="salary fw-semibold text-success mb-0">${job.salary}</p>}
             </header>

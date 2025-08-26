@@ -149,7 +149,7 @@ function App() {
             {/* Protected routes for business users only */}
             <Route path="/business" element={<BusinessProtectedRoute><BusinessHome /></BusinessProtectedRoute>} />
             <Route path="/business/post-job" element={<BusinessProtectedRoute><PostJob /></BusinessProtectedRoute>} />
-            <Route path="/business/chat" element={<BusinessProtectedRoute><BusinessChat /></BusinessProtectedRoute>} />
+            <Route path="/business/chat/:id" element={<BusinessProtectedRoute><BusinessChat /></BusinessProtectedRoute>} />
             <Route path="/business/profile" element={<BusinessProtectedRoute><BusinessProfile /></BusinessProtectedRoute>} />
             <Route path="/business/upload" element={<BusinessProtectedRoute><BusinessUpload /></BusinessProtectedRoute>} />
             <Route path="/business/report" element={<BusinessProtectedRoute><BusinessReport /></BusinessProtectedRoute>} />

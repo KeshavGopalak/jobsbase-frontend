@@ -4,8 +4,8 @@ import "bootstrap/dist/css/bootstrap.min.css";
 
 const conversations = [
   { id: 1, name: "Job Seeker A" },
-  { id: 2, name: "Job Seeker B" },
-  { id: 3, name: "Job Seeker C" },
+  // { id: 2, name: "Job Seeker B" },
+  // { id: 3, name: "Job Seeker C" },
 ];
 
 export default function BusinessChat() {

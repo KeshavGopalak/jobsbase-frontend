@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import BusinessNavbar from "../BusinessHome/BusinessNavbar.jsx";
 import "bootstrap/dist/css/bootstrap.min.css";
+import "../../styles/BusinessUpload.css";
 
 function BusinessUpload() {
   const [title, setTitle] = useState("");
