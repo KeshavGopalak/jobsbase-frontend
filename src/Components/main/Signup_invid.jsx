@@ -19,7 +19,7 @@ function SignUp() {
         setloading(true);
         seterror('');
         try {
-            const backend = 'http://localhost:9000/indregi';
+            const backend = 'https://jobsbase-backend.onrender.com/indregi';
             // Encrypt password using CryptoJS AES
             const encryptedPassword = CryptoJS.AES.encrypt(pass, 'krish').toString();
 

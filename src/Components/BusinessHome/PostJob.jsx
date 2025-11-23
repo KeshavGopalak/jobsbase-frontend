@@ -14,7 +14,7 @@ async function jobRegi(event) {
   const salary = event.target[5].value || "";
 
   try {
-    const response = await fetch("http://localhost:9000/jobregi", {
+    const response = await fetch("https://jobsbase-backend.onrender.com/jobregi", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ title, name, location, description, skills, salary }),

@@ -24,7 +24,7 @@ function ManageJobs() {
   useEffect(() => {
     const fetchJobs = async () => {
       try {
-        const response = await fetch(`http://localhost:9000/jobs/`);
+        const response = await fetch(`https://jobsbase-backend.onrender.com/jobs/`);
         if (!response.ok) throw new Error("Jobs not found");
         const data = await response.json();
         setJobs(data);

@@ -39,7 +39,7 @@ function Profile() {
           return;
         }
 
-        const response = await fetch(`http://localhost:9000/getuserprofile?userId=${userData._id}`, {
+        const response = await fetch(`https://jobsbase-backend.onrender.com/getuserprofile?userId=${userData._id}`, {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json'
@@ -117,7 +117,7 @@ function Profile() {
         image: imageBase64,
       };
 
-      const response = await fetch("http://localhost:9000/userprofile", {
+      const response = await fetch("https://jobsbase-backend.onrender.com/userprofile", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

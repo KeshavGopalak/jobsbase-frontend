@@ -19,7 +19,7 @@ function SignUpBusi() {
     setloading(true);
     seterror('');
     try {
-      const backend = 'http://localhost:9000/busyregi';
+      const backend = 'https://jobsbase-backend.onrender.com/busyregi';
       
       // Encrypt password using CryptoJS AES
       const encryptedPassword = CryptoJS.AES.encrypt(pass, 'krish').toString();

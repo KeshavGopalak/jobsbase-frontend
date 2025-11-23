@@ -33,7 +33,7 @@ const Jobs = () => {
 
   React.useEffect(() => {
     const fetchJobs = async () => {
-      const response = await fetch("http://localhost:9000/jobs");
+      const response = await fetch("https://jobsbase-backend.onrender.com/jobs");
       const data = await response.json();
       setJobs(data);
       setFilteredJobs(data);

@@ -35,7 +35,7 @@ import TestingGrounds from "./Components/BusinessHome/TestingGrounds.jsx";
 async function Request() {
   try {
     const response = await fetch(
-      "http://localhost:9000/",
+      "https://jobsbase-backend.onrender.com/",
       { method: "GET" }
     );
 

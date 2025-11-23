@@ -34,7 +34,7 @@ function JobApply() {
   // ✅ Moved inside component so `useParams()` works
   const postApply = async (formData) => {
     try {
-      const response = await fetch(`http://localhost:9000/apply/${id}`, {
+      const response = await fetch(`https://jobsbase-backend.onrender.com/apply/${id}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -50,7 +50,7 @@ function ManageApplicants() {
     async function fetchData() {
       try {
         setLoading(true);
-        const response = await fetch(`http://localhost:9000/jobs_business/${id}`);
+        const response = await fetch(`https://jobsbase-backend.onrender.com/jobs_business/${id}`);
         if (!response.ok) throw new Error("Applicant data not found");
         const data = await response.json();
         if (data.job && data.applicants) {
@@ -87,7 +87,7 @@ function handleChat() {
       sender: userId,
       receiver: firstApplicant._id
     };
-    fetch("http://localhost:9000/find-create-contact", {
+    fetch("https://jobsbase-backend.onrender.com/find-create-contact", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
@@ -135,7 +135,7 @@ function handleChat() {
     setEditError(null);
     setEditSuccess(null);
     try {
-      const response = await fetch(`http://localhost:9000/jobregi/${id}`, {
+      const response = await fetch(`https://jobsbase-backend.onrender.com/jobregi/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(editForm)
@@ -157,7 +157,7 @@ function handleChat() {
     setApplicantsLoading(true);
     setApplicantsError(null);
     try {
-      const response = await fetch(`http://localhost:9000/jobs_business/${id}`);
+      const response = await fetch(`https://jobsbase-backend.onrender.com/jobs_business/${id}`);
       if (!response.ok) throw new Error("Failed to fetch applicants");
       const data = await response.json();
       if (data.applicants) {
@@ -183,7 +183,7 @@ function handleChat() {
     setDeleteSuccess(null);
 
     try {
-      const response = await fetch(`http://localhost:9000/jobregi/${id}`, {
+      const response = await fetch(`https://jobsbase-backend.onrender.com/jobregi/${id}`, {
         method: "DELETE",
       });
       if (!response.ok) throw new Error("Failed to delete job");
