@@ -12,7 +12,7 @@ async function invlogin(event) {
   const password = event.target[1].value;
 
   try {
-    const response = await fetch("https://7z5574jm-9000.use.devtunnels.ms/login", {
+    const response = await fetch("http://localhost:9000/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
@@ -42,7 +42,7 @@ async function busilogin(event) {
   const password = event.target[1].value;
 
   try {
-    const response = await fetch("https://7z5574jm-9000.use.devtunnels.ms/busilogin", {
+    const response = await fetch("http://localhost:9000/busilogin", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),

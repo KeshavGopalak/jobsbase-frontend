@@ -19,7 +19,7 @@ function SignUpBusi() {
     setloading(true);
     seterror('');
     try {
-      const backend = 'https://7z5574jm-9000.use.devtunnels.ms/busyregi';
+      const backend = 'http://localhost:9000/busyregi';
       
       // Encrypt password using CryptoJS AES
       const encryptedPassword = CryptoJS.AES.encrypt(pass, 'krish').toString();

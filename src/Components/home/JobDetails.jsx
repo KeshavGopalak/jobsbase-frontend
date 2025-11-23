@@ -27,7 +27,7 @@ function JobDetails() {
   useEffect(() => {
     const fetchJobDetails = async () => {
       try {
-        const response = await fetch(`https://7z5574jm-9000.use.devtunnels.ms/jobs/${id}`);
+        const response = await fetch(`http://localhost:9000/jobs/${id}`);
         if (!response.ok) throw new Error("Job not found");
         const data = await response.json();
         setJob(data);

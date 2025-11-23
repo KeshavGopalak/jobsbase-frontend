@@ -34,7 +34,7 @@ function JobApply() {
   // ✅ Moved inside component so `useParams()` works
   const postApply = async (formData) => {
     try {
-      const response = await fetch(`https://7z5574jm-9000.use.devtunnels.ms/apply/${id}`, {
+      const response = await fetch(`http://localhost:9000/apply/${id}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

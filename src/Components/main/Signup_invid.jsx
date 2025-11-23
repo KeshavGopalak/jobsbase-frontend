@@ -19,7 +19,7 @@ function SignUp() {
         setloading(true);
         seterror('');
         try {
-            const backend = 'https://7z5574jm-9000.use.devtunnels.ms/indregi';
+            const backend = 'http://localhost:9000/indregi';
             // Encrypt password using CryptoJS AES
             const encryptedPassword = CryptoJS.AES.encrypt(pass, 'krish').toString();
 

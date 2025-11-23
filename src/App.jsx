@@ -1,4 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useEffect } from "react";
+
 import SignIn from "./Components/main/Signin.jsx";
 import AboutUs from "./Components/main/AboutUs.jsx";
 import BusinessHome from "./Components/BusinessHome/HomePage.jsx";
@@ -27,18 +29,26 @@ import ManageApplicants from "./Components/BusinessHome/ManageApplicants.jsx";
 import ManageJobs from "./Components/BusinessHome/ManageJobs.jsx";
 import TestingGrounds from "./Components/BusinessHome/TestingGrounds.jsx";
 
-async function Request(){
-try{
-const response = await fetch('https://7z5574jm-9000.use.devtunnels.ms/')
-if(response.ok){
-  const data = await response.json();
-  // alert(data.message)
+// ------------------------
+// SAFE Request()
+// ------------------------
+async function Request() {
+  try {
+    const response = await fetch(
+      "http://localhost:9000/",
+      { method: "GET" }
+    );
+
+    if (!response.ok) {
+      console.warn("API returned:", response.status);
+      return;
+    }
+
+    await response.json();
+  } catch (error) {
+    console.warn("Fetch failed:", error.message);
+  }
 }
-}
-catch(error){
-  console.error(error);
-};
-};
 
 // Helper function to parse session storage value
 const getSessionValue = (key) => {
@@ -50,117 +60,98 @@ const getSessionValue = (key) => {
   }
 };
 
-// Auth Redirect Route - Prevents authenticated users from accessing login/signup pages
+// Auth Redirect Route
 const AuthRedirectRoute = ({ children }) => {
-  const email = getSessionValue('email');
-  const userType = getSessionValue('ut');
-  
+  const email = getSessionValue("email");
+  const userType = getSessionValue("ut");
+
   if (email && userType) {
-    return <Navigate to={userType === 'business' ? '/business' : '/home'} replace />;
-    
+    return <Navigate to={userType === "business" ? "/business" : "/home"} replace />;
   }
 
   return children;
 };
 
-// Protected Route Component for individual user routes
+// User Protected Route
 const ProtectedRoute = ({ children }) => {
-  const email = getSessionValue('email');
-  const userType = getSessionValue('ut');
-  
-  if (!email || !userType) {
-    return <Navigate to="/login" />;
-  } 
+  const email = getSessionValue("email");
+  const userType = getSessionValue("ut");
 
-  // If it's a business user trying to access individual routes, stay on current page
-  if (userType === 'business') {
-    return <Navigate to="." replace />;
-  }
+  if (!email || !userType) return <Navigate to="/login" />;
+
+  if (userType === "business") return <Navigate to="." replace />;
 
   return children;
 };
 
-// Root Redirect Component - Handles redirection for the root path
+// Root redirect
 const RootRedirect = () => {
-  const email = getSessionValue('email');
-  const userType = getSessionValue('ut');
-  
+  const email = getSessionValue("email");
+  const userType = getSessionValue("ut");
+
   if (email && userType) {
-    return <Navigate to={userType === 'business' ? '/business' : '/home'} replace />;
+    return <Navigate to={userType === "business" ? "/business" : "/home"} replace />;
   }
-  
   return <Home />;
 };
 
-// Business Protected Route Component
+// Business Protected Route
 const BusinessProtectedRoute = ({ children }) => {
-  const email = getSessionValue('email');
-  const userType = getSessionValue('ut');
-  
-  console.log('Business Route Check:', { email, userType }); // Debug log
-  
-  if (!email || !userType) {
-    console.log('No authentication, redirecting to login');
-    return <Navigate to="/login" />;
-  }
+  const email = getSessionValue("email");
+  const userType = getSessionValue("ut");
 
-  // Check if user is a business user
-  const isBusiness = userType === 'business';
-  console.log('Is business user:', isBusiness);
+  if (!email || !userType) return <Navigate to="/login" />;
 
-  if (!isBusiness) {
-    console.log('Not a business user, staying on current page');
-    return <Navigate to="." replace />;
-  }
+  if (userType !== "business") return <Navigate to="." replace />;
 
-  console.log('Business user confirmed, rendering route');
   return children;
 };
 
 function App() {
-  Request()
+  // ------------------------
+  // FIX: Run Request only 1 time
+  // ------------------------
+  useEffect(() => {
+    Request();
+  }, []);
+
   return (
-    <>
-      <div>
-        <BrowserRouter>
-          <Routes>
-            {/* Public routes */}
-            <Route path="/" element={<RootRedirect />} />
-            <Route path="/login" element={<AuthRedirectRoute><SignIn /></AuthRedirectRoute>} />
-            <Route path="/individual-signup" element={<AuthRedirectRoute><SignUp/></AuthRedirectRoute>}/>
-            <Route path="/business-signup" element={<AuthRedirectRoute><SignUpBusi/></AuthRedirectRoute>}/>
-            <Route path="/about" element={<AboutUs />} />
-            <Route path="/logout" element={<Logout />} />
+    <BrowserRouter>
+      <Routes>
+        {/* Public Routes */}
+        <Route path="/" element={<RootRedirect />} />
+        <Route path="/login" element={<AuthRedirectRoute><SignIn /></AuthRedirectRoute>} />
+        <Route path="/individual-signup" element={<AuthRedirectRoute><SignUp /></AuthRedirectRoute>} />
+        <Route path="/business-signup" element={<AuthRedirectRoute><SignUpBusi /></AuthRedirectRoute>} />
+        <Route path="/about" element={<AboutUs />} />
+        <Route path="/logout" element={<Logout />} />
 
-            {/* Protected routes for all authenticated users */}
-            <Route path="/feed" element={<ProtectedRoute><Feed/></ProtectedRoute>}/>
-            <Route path="/vid:id" element={<ProtectedRoute><Video_view/></ProtectedRoute>}/>
-            <Route path="/profile" element={<ProtectedRoute><Profile/></ProtectedRoute>}/>
-            <Route path="/home" element={<ProtectedRoute><SignedInHomePage/></ProtectedRoute>}/>
-            <Route path="/jobs" element={<ProtectedRoute><Jobs/></ProtectedRoute>}/>
-            <Route path="/jobs/:id" element={<ProtectedRoute><JobDetails/></ProtectedRoute>}/>
-            <Route path="/apply/:id" element={<ProtectedRoute><JobApply/></ProtectedRoute>}/>
-            <Route path="/notifications" element={<ProtectedRoute><Notifications/></ProtectedRoute>}/>
-            <Route path="/upload" element={<ProtectedRoute><Upload/></ProtectedRoute>}/>
-            <Route path="/report" element={<ProtectedRoute><Report/></ProtectedRoute>}/>
-            <Route path="/chat" element={<ProtectedRoute><Chat/></ProtectedRoute>}/>
-            <Route path="/follow" element={<ProtectedRoute><Follow/></ProtectedRoute>}/>
+        {/* Protected user routes */}
+        <Route path="/feed" element={<ProtectedRoute><Feed /></ProtectedRoute>} />
+        <Route path="/vid:id" element={<ProtectedRoute><Video_view /></ProtectedRoute>} />
+        <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+        <Route path="/home" element={<ProtectedRoute><SignedInHomePage /></ProtectedRoute>} />
+        <Route path="/jobs" element={<ProtectedRoute><Jobs /></ProtectedRoute>} />
+        <Route path="/jobs/:id" element={<ProtectedRoute><JobDetails /></ProtectedRoute>} />
+        <Route path="/apply/:id" element={<ProtectedRoute><JobApply /></ProtectedRoute>} />
+        <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
+        <Route path="/upload" element={<ProtectedRoute><Upload /></ProtectedRoute>} />
+        <Route path="/report" element={<ProtectedRoute><Report /></ProtectedRoute>} />
+        <Route path="/chat" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
+        <Route path="/follow" element={<ProtectedRoute><Follow /></ProtectedRoute>} />
 
-            {/* Protected routes for business users only */}
-            <Route path="/business" element={<BusinessProtectedRoute><BusinessHome /></BusinessProtectedRoute>} />
-            <Route path="/business/post-job" element={<BusinessProtectedRoute><PostJob /></BusinessProtectedRoute>} />
-            <Route path="/business/chat/:id" element={<BusinessProtectedRoute><BusinessChat /></BusinessProtectedRoute>} />
-            <Route path="/business/profile" element={<BusinessProtectedRoute><BusinessProfile /></BusinessProtectedRoute>} />
-            <Route path="/business/upload" element={<BusinessProtectedRoute><BusinessUpload /></BusinessProtectedRoute>} />
-            <Route path="/business/report" element={<BusinessProtectedRoute><BusinessReport /></BusinessProtectedRoute>} />
-            <Route path="/business/manage-applicants/:id" element={<BusinessProtectedRoute><ManageApplicants /></BusinessProtectedRoute>} />
-            <Route path="/business/manage-jobs" element={<BusinessProtectedRoute><ManageJobs /></BusinessProtectedRoute>} />
-            <Route path="/business/testing-grounds" element={<BusinessProtectedRoute><TestingGrounds /></BusinessProtectedRoute>} />
-            {/* Fallback route */}
-          </Routes>
-        </BrowserRouter>
-      </div>
-    </>
+        {/* Business only */}
+        <Route path="/business" element={<BusinessProtectedRoute><BusinessHome /></BusinessProtectedRoute>} />
+        <Route path="/business/post-job" element={<BusinessProtectedRoute><PostJob /></BusinessProtectedRoute>} />
+        <Route path="/business/chat/:id" element={<BusinessProtectedRoute><BusinessChat /></BusinessProtectedRoute>} />
+        <Route path="/business/profile" element={<BusinessProtectedRoute><BusinessProfile /></BusinessProtectedRoute>} />
+        <Route path="/business/upload" element={<BusinessProtectedRoute><BusinessUpload /></BusinessProtectedRoute>} />
+        <Route path="/business/report" element={<BusinessProtectedRoute><BusinessReport /></BusinessProtectedRoute>} />
+        <Route path="/business/manage-applicants/:id" element={<BusinessProtectedRoute><ManageApplicants /></BusinessProtectedRoute>} />
+        <Route path="/business/manage-jobs" element={<BusinessProtectedRoute><ManageJobs /></BusinessProtectedRoute>} />
+        <Route path="/business/testing-grounds" element={<BusinessProtectedRoute><TestingGrounds /></BusinessProtectedRoute>} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
