@@ -4,7 +4,7 @@ import BusinessNavbar from "../BusinessHome/BusinessNavbar.jsx";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { apiFetch } from "../../api.js";
 import "../../styles/Chat.css";
-import "../../styles/BusinessChat.css";
+import "../../styles/businesschat.css";
 
 export default function BusinessChat() {
   const [searchParams] = useSearchParams();
