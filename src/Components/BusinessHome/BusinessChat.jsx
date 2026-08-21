@@ -4,7 +4,7 @@ import BusinessNavbar from "../BusinessHome/BusinessNavbar.jsx";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { apiFetch } from "../../api.js";
 import "../../styles/Chat.css";
-import "../../styles/businesschat.css";
+import "../../styles/BusinessChat.css";
 
 export default function BusinessChat() {
   const [searchParams] = useSearchParams();
@@ -16,6 +16,8 @@ export default function BusinessChat() {
   const [status, setStatus] = useState("");
   const [isDarkMode, setIsDarkMode] = useState(() => document.body.classList.contains("dark-mode"));
   const messagesEndRef = useRef(null);
+  const messagesRef = useRef(null);
+  const shouldStickToBottom = useRef(true);
 
   useEffect(() => {
     const observer = new MutationObserver(() => setIsDarkMode(document.body.classList.contains("dark-mode")));
@@ -49,12 +51,14 @@ export default function BusinessChat() {
     return () => window.clearInterval(poll);
   }, [businessId, recipientId]);
 
-  useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
+  useEffect(() => { if (shouldStickToBottom.current) messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
+  const handleMessagesScroll = () => { const element = messagesRef.current; if (!element) return; shouldStickToBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight < 100; };
 
   const sendMessage = async (event) => {
     event.preventDefault();
     if (!input.trim() || !businessId || !recipientId) return;
     setStatus("");
+    shouldStickToBottom.current = true;
     try {
       const response = await apiFetch("/find-create-contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ u1: businessId, u2: recipientId, user1_type: "business", user2_type: "individual", message: input.trim(), sender: businessId, receiver: recipientId }) });
       const data = await response.json();
@@ -75,7 +79,7 @@ export default function BusinessChat() {
           <aside className="chat-contacts"><div className="chat-contacts-heading"><strong>Inbox</strong><span>{contacts.length}</span></div>{contacts.length === 0 ? <p className="empty-chat">No conversations yet. Applicants will appear here after they message you.</p> : contacts.map((contact) => <button key={contact.contactId} className={`chat-contact ${recipientId === contact.contactId ? "active" : ""}`} onClick={() => { setRecipientId(contact.contactId); setStatus(""); }}><span className="contact-avatar">{contact.contactName?.[0] || "A"}</span><span className="contact-copy"><strong>{contact.contactName}</strong><small>{contact.lastMessage?.message || "New conversation"}</small></span></button>)}</aside>
           <section className="business-chat-window">
             <header className="business-chat-window-header"><div className="contact-avatar large">{activeContact?.contactName?.[0] || "A"}</div><div><h2>{activeContact?.contactName || (recipientId ? "Applicant" : "Select a conversation")}</h2><small>{activeContact?.contactEmail || "Choose an applicant from your inbox"}</small></div></header>
-            <div className="business-chat-messages">{!recipientId ? <div className="empty-chat centered">Select a conversation to start messaging.</div> : messages.length === 0 ? <div className="empty-chat centered">No messages yet. Send the first reply.</div> : messages.map((message) => <div key={message.id} className={`chat-message-row ${String(message.source) === String(businessId) ? "mine" : "theirs"}`}><div className={`message-bubble ${String(message.source) === String(businessId) ? "mine" : "theirs"}`}><div>{message.message}</div><small>{new Date(message.timestamps).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</small></div></div>)}<div ref={messagesEndRef} /></div>
+            <div className="business-chat-messages" ref={messagesRef} onScroll={handleMessagesScroll}>{!recipientId ? <div className="empty-chat centered">Select a conversation to start messaging.</div> : messages.length === 0 ? <div className="empty-chat centered">No messages yet. Send the first reply.</div> : messages.map((message) => <div key={message.id} className={`chat-message-row ${String(message.source) === String(businessId) ? "mine" : "theirs"}`}><div className={`message-bubble ${String(message.source) === String(businessId) ? "mine" : "theirs"}`}><div>{message.message}</div><small>{new Date(message.timestamps).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</small></div></div>)}<div ref={messagesEndRef} /></div>
             <form className="business-chat-composer" onSubmit={sendMessage}><input value={input} onChange={(event) => setInput(event.target.value)} placeholder={recipientId ? "Write a reply..." : "Select a conversation first"} disabled={!recipientId} /><button type="submit" disabled={!input.trim() || !recipientId}>Send</button></form>
           </section>
         </div>

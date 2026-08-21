@@ -5,6 +5,7 @@ const Logout = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    document.body.classList.remove('dark-mode');
     // Clear session storage
     sessionStorage.removeItem('email');
     sessionStorage.removeItem('ut');

@@ -13,9 +13,9 @@
 }
 
 body {
-  font-family: 'Poppins', sans-serif;
-  background: var(--bg-dark);
-  color: var(--text-light);
+  font-family: 'DM Sans', sans-serif;
+  background: #f3f7f9;
+  color: #102a43;
   margin: 0;
   padding: 0;
 }
@@ -34,10 +34,7 @@ body {
 .welcome-title {
   font-size: 2.5rem;
   font-weight: 700;
-  background: var(--gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: hueShift 6s infinite linear;
+  color: #102a43;
 }
 
 .welcome-subtext {
@@ -58,13 +55,13 @@ body {
 }
 
 .dashboard-card {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 1.5rem;
+  background: #fff;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
   padding: 2rem;
   text-align: center;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  backdrop-filter: none;
+  box-shadow: 0 12px 28px rgba(16,42,67,.07);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -86,12 +83,10 @@ body {
 }
 
 .dashboard-card button {
-  background: var(--gradient);
-  background-size: 300% 300%;
-  animation: hueShift 8s infinite linear;
+  background: #087f8c;
   border: none;
   padding: 0.7rem 1.6rem;
-  border-radius: 2rem;
+  border-radius: 6px;
   color: #fff;
   font-weight: 600;
   cursor: pointer;
@@ -104,11 +99,11 @@ body {
 
 /* Recent Activity */
 .recent-activity {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 1.5rem;
+  background: #fff;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
   padding: 2rem;
-  backdrop-filter: blur(10px);
+  backdrop-filter: none;
 }
 
 .recent-activity h2 {

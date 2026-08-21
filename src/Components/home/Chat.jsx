@@ -1,196 +1,59 @@
-import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { Building2, MessageCircle, Search, Send } from "lucide-react";
 import Navb from "./HomeNav";
-import "../../styles/Chat.css";
-import 'bootstrap/dist/css/bootstrap.min.css';
 import { API_URL, apiFetch } from "../../api.js";
+import "../../styles/BusinessChat.css";
 
-const Chat = () => {
+export default function Chat() {
+  const userId = JSON.parse(localStorage.getItem("id") || "null");
   const [businesses, setBusinesses] = useState([]);
   const [contacts, setContacts] = useState([]);
-  const [currentBusiness, setCurrentBusiness] = useState("");
+  const [recipientId, setRecipientId] = useState("");
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
-  const [newMessageId, setNewMessageId] = useState(null);
+  const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
-  const [isDarkMode, setIsDarkMode] = useState(
-    typeof window !== "undefined" && document.body.classList.contains("dark-mode")
-  );
+  const [loading, setLoading] = useState(true);
+  const [sending, setSending] = useState(false);
+  const bottomRef = useRef(null);
+  const messagesRef = useRef(null);
+  const shouldStickToBottom = useRef(true);
 
-  // Dark mode observer
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setIsDarkMode(document.body.classList.contains("dark-mode"));
-    });
-    observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
-    return () => observer.disconnect();
-  }, []);
-
-  const userId = JSON.parse(localStorage.getItem("id") || "null");
-
-  useEffect(() => {
+  const loadContacts = async () => {
     if (!userId) return;
-    Promise.all([
-      fetch(`${API_URL}/businesses`).then((response) => response.json()),
-      apiFetch(`/getcontacts/${userId}`).then((response) => response.json())
-    ]).then(([businessData, contactData]) => {
+    try {
+      const [businessResponse, contactResponse] = await Promise.all([fetch(`${API_URL}/businesses`), apiFetch(`/getcontacts/${userId}`)]);
+      const businessData = await businessResponse.json();
+      const contactData = await contactResponse.json();
       setBusinesses(Array.isArray(businessData) ? businessData : []);
       setContacts(contactData.contacts || []);
-      if (!currentBusiness) setCurrentBusiness(contactData.contacts?.[0]?.contactId || businessData[0]?._id || "");
-    }).catch(() => { setBusinesses([]); setContacts([]); setStatus("Could not load businesses or conversations."); });
-  }, [userId]);
-
-  useEffect(() => {
-    if (!userId || !currentBusiness) return;
-    const loadThread = () => apiFetch(`/thread?u1=${userId}&u2=${currentBusiness}`).then((response) => response.json()).then((data) => setMessages(data.chat?.chats || [])).catch(() => { setMessages([]); setStatus("Could not load this conversation."); });
-    loadThread();
-    const poll = window.setInterval(loadThread, 2500);
-    return () => window.clearInterval(poll);
-  }, [userId, currentBusiness]);
-
-  const handleBusinessChange = (e) => { setCurrentBusiness(e.target.value); setInput(""); };
-
-  const handleSend = () => {
-    if (!input.trim()) return;
-    if (!currentBusiness || !userId) return;
-    setStatus("");
-    apiFetch("/find-create-contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ u1: userId, u2: currentBusiness, user1_type: "individual", user2_type: "business", message: input.trim(), sender: userId, receiver: currentBusiness }) }).then((response) => response.json()).then((data) => { if (data.error) throw new Error(data.error); setMessages(data.chat?.chats || []); setInput(""); }).catch((error) => setStatus(error.message || "Message could not be sent."));
+      if (!recipientId && contactData.contacts?.[0]?.contactId) setRecipientId(contactData.contacts[0].contactId);
+    } catch (error) { setStatus(error.message || "Could not load conversations"); }
+    finally { setLoading(false); }
   };
 
-  useEffect(() => {
-    if (newMessageId === null) return;
-    const timer = setTimeout(() => {
-      setNewMessageId(null);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [newMessageId]);
+  useEffect(() => { loadContacts(); const poll = window.setInterval(loadContacts, 3000); return () => window.clearInterval(poll); }, [userId]);
+  useEffect(() => { if (!userId || !recipientId) { setMessages([]); return; } const loadThread = () => apiFetch(`/thread?u1=${userId}&u2=${recipientId}`).then((response) => response.json()).then((data) => setMessages(data.chat?.chats || [])).catch(() => setStatus("Could not load this conversation")); loadThread(); const poll = window.setInterval(loadThread, 2500); return () => window.clearInterval(poll); }, [userId, recipientId]);
+  useEffect(() => { if (shouldStickToBottom.current) bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
+  const handleMessagesScroll = () => { const element = messagesRef.current; if (!element) return; shouldStickToBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight < 100; };
 
-  const handleKeyDown = (e) => {
-    if (e.key === "Enter") handleSend();
+  const send = async (event) => {
+    event.preventDefault();
+    if (!input.trim() || !recipientId || sending) return;
+    setSending(true); setStatus("");
+    shouldStickToBottom.current = true;
+    try {
+      const response = await apiFetch("/find-create-contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ u1: userId, u2: recipientId, user1_type: "individual", user2_type: "business", message: input.trim(), sender: userId, receiver: recipientId }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Message could not be sent");
+      setMessages(data.chat?.chats || []); setInput("");
+    } catch (error) { setStatus(error.message); }
+    finally { setSending(false); }
   };
 
-  return (
-    <>
-      <Navb />
-      <main className={`container py-5 ${isDarkMode ? "dark-mode" : ""}`}>
-        {/* Header */}
-        <motion.header 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-4"
-        >
-          <h1 className="display-5 fw-bold text-primary mb-3">Chat with Businesses</h1>
-          <p className="lead text-secondary">Connect directly with potential employers</p>
-        </motion.header>
+  const available = businesses.filter((business) => business.name?.toLowerCase().includes(search.toLowerCase()) || contacts.some((contact) => contact.contactId === business._id));
+  const active = businesses.find((business) => business._id === recipientId);
+  const contact = contacts.find((item) => item.contactId === recipientId);
 
-        <div className="row justify-content-center">
-          <div className="col-lg-8">
-            {status && <div className="alert alert-danger" role="alert">{status}</div>}
-            {/* Business Selector */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="card shadow-lg mb-4 bg-body rounded"
-            >
-              <div className="card-body p-3">
-                <div className="row align-items-center">
-                  <div className="col-sm-3">
-                    <label htmlFor="business-select" className="form-label fw-semibold mb-sm-0">
-                      Chat with:
-                    </label>
-                  </div>
-                  <div className="col-sm-9">
-                    <select
-                      id="business-select"
-                      className="form-select form-select-lg"
-                      value={currentBusiness}
-                      onChange={handleBusinessChange}
-                    >
-                      {businesses.map((business) => (
-                        <option key={business._id} value={business._id}>
-                          {business.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Chat Window */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="card shadow-lg bg-body rounded"
-              style={{ height: '500px' }}
-            >
-              {/* Chat Header */}
-              <div className="card-header bg-primary text-white p-3">
-                <div className="d-flex align-items-center">
-                  <div className="bg-success rounded-circle me-3" style={{width: '12px', height: '12px'}}></div>
-                  <h3 className="h6 fw-bold mb-0">{currentBusiness || "Select a business"}</h3>
-                  <small className="ms-auto opacity-75">Online</small>
-                </div>
-              </div>
-
-              {/* Messages Area */}
-              <div className="card-body p-0" style={{ height: '380px', overflowY: 'auto' }}>
-                <div className="p-3">
-                  {messages.map(({ id, source, message, timestamps }) => (
-                    <motion.div
-                      key={id}
-                      initial={id === newMessageId ? { opacity: 0, y: 20 } : false}
-                      animate={id === newMessageId ? { opacity: 1, y: 0 } : false}
-                      transition={{ duration: 0.3 }}
-                      className={`d-flex mb-3 ${String(source) === String(userId) ? 'justify-content-end' : 'justify-content-start'}`}
-                    >
-                      <div className={`d-flex flex-column ${String(source) === String(userId) ? 'align-items-end' : 'align-items-start'}`}>
-                        <div
-                          className={`message-bubble rounded-3 px-3 py-2 shadow-sm ${
-                            String(source) === String(userId) 
-                              ? 'bg-primary text-white' 
-                              : 'bg-light text-dark border'
-                          }`}
-                          style={{ maxWidth: '75%' }}
-                        >
-                          <p className="mb-0">{message}</p>
-                        </div>
-                        <small className="text-muted mt-1">{new Date(timestamps).toLocaleTimeString()}</small>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Input Area */}
-              <div className="card-footer p-3 bg-light">
-                <div className="input-group">
-                  <input
-                    type="text"
-                    className="form-control form-control-lg"
-                    placeholder={`Message ${currentBusiness}...`}
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                  />
-                  <button
-                    className="btn btn-primary btn-lg px-4"
-                    onClick={handleSend}
-                    disabled={!input.trim()}
-                  >
-                    <i className="bi bi-send-fill"></i>
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </main>
-    </>
-  );
-};
-
-export default Chat;
+  return <><Navb /><main className="business-chat-page"><div className="business-chat-inner"><header className="business-chat-heading"><div><span className="chat-kicker">Your conversations</span><h1>Messages</h1><p>Talk directly with businesses hiring on JobsBase.</p></div><span className="chat-count">{contacts.length} conversations</span></header>{status && <div className="alert alert-danger">{status}</div>}<div className="business-chat-layout"><aside className="chat-contacts"><div className="chat-contacts-heading"><strong>Businesses</strong><span>{businesses.length}</span></div><div className="chat-search"><Search size={15} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search businesses" /></div>{loading ? <p className="empty-chat">Loading businesses...</p> : available.length === 0 ? <p className="empty-chat">No businesses found.</p> : available.map((business) => { const existing = contacts.find((item) => item.contactId === business._id); return <button className={`chat-contact ${recipientId === business._id ? "active" : ""}`} key={business._id} onClick={() => { setRecipientId(business._id); setStatus(""); shouldStickToBottom.current = true; }}><span className="contact-avatar"><Building2 size={17} /></span><span className="contact-copy"><strong>{business.name}</strong><small>{existing?.lastMessage?.message || "Start a conversation"}</small></span></button>; })}</aside><section className="business-chat-window"><header className="business-chat-window-header"><div className="contact-avatar large"><Building2 size={19} /></div><div><h2>{active?.name || contact?.contactName || "Select a business"}</h2><small>{active?.email || contact?.contactEmail || "Choose a business to begin"}</small></div></header><div className="business-chat-messages" ref={messagesRef} onScroll={handleMessagesScroll}>{!recipientId ? <div className="empty-chat centered"><MessageCircle size={28} /><p>Select a business to start a conversation.</p></div> : messages.length === 0 ? <div className="empty-chat centered"><MessageCircle size={28} /><p>No messages yet. Say hello.</p></div> : messages.map((message) => { const mine = String(message.source) === String(userId); return <div key={message.id} className={`chat-message-row ${mine ? "mine" : "theirs"}`}><div className={`message-bubble ${mine ? "mine" : "theirs"}`}><div>{message.message}</div><small>{new Date(message.timestamps).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</small></div></div>; })}<div ref={bottomRef} /></div><form className="business-chat-composer" onSubmit={send}><textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); send(event); } }} placeholder={recipientId ? "Write a message..." : "Select a business first"} disabled={!recipientId} rows="1" /><button type="submit" disabled={!input.trim() || sending || !recipientId}><Send size={16} />{sending ? "Sending" : "Send"}</button></form></section></div></div></main></>;
+}

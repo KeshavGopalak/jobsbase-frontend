@@ -1,140 +1,22 @@
-import React, { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { ArrowLeft, BriefcaseBusiness, GraduationCap, Mail, MapPin, Phone, Send, UserRound } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import Navb from "./HomeNav";
+import { API_URL, apiFetch } from "../../api.js";
 import "../../styles/JobApply.css";
 
-function JobApply() {
-  const { id } = useParams(); // ✅ Get job ID from URL
+const initialForm = { name: "", email: "", phone: "", degree: "", fieldOfStudy: "", school: "", fromYear: "", toYear: "", skills: "", description: "" };
 
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    degree: "",
-    fieldOfStudy: "",
-    school: "",
-    fromYear: "",
-    toYear: "",
-    skills: "",
-    description: "",
-  });
+export default function JobApply() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [job, setJob] = useState(null); const [form, setForm] = useState(initialForm); const [loading, setLoading] = useState(true); const [submitting, setSubmitting] = useState(false); const [error, setError] = useState(""); const [success, setSuccess] = useState(false);
+  useEffect(() => { const user = JSON.parse(localStorage.getItem("user") || "null"); setForm((current) => ({ ...current, name: [user?.firstname, user?.lastname].filter(Boolean).join(" "), email: user?.email || "" })); fetch(`${API_URL}/jobs/${id}`).then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.message || "Job could not be loaded"); setJob(data); }).catch((loadError) => setError(loadError.message)).finally(() => setLoading(false)); }, [id]);
 
-  const [isDarkMode, setIsDarkMode] = useState(
-    typeof window !== "undefined" && document.body.classList.contains("dark-mode")
-  );
+  const change = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
+  const submit = async (event) => { event.preventDefault(); setError(""); setSubmitting(true); try { const response = await apiFetch(`/apply/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, userId: JSON.parse(localStorage.getItem("id") || "null") }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || data.message || "Application could not be submitted"); setSuccess(true); } catch (submitError) { setError(submitError.message); } finally { setSubmitting(false); } };
 
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setIsDarkMode(document.body.classList.contains("dark-mode"));
-    });
-    observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
-    return () => observer.disconnect();
-  }, []);
-
-  // ✅ Moved inside component so `useParams()` works
-  const postApply = async (formData) => {
-    try {
-      const response = await fetch(`https://jobsbase-backend.onrender.com/apply/${id}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ ...formData, userId: JSON.parse(localStorage.getItem("id") || "null") }),
-      });
-
-      if (!response.ok) throw new Error("Failed to submit application");
-
-      const data = await response.json();
-      return data;
-    } catch (error) {
-      console.error("Error submitting application:", error);
-      throw error;
-    }
-  };
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      const result = await postApply(formData);
-      console.log("Application submitted successfully:", result);
-      alert("Application submitted successfully!");
-    } catch (error) {
-      console.error("Error submitting application:", error);
-      alert("Error submitting application. Please try again.");
-    }
-  };
-
-  return (
-    <>
-      <Navb />
-      <main className={`job-apply-container ${isDarkMode ? "dark-mode" : ""}`}>
-        <h1>Apply for this Job</h1>
-        <form className="job-apply-form" onSubmit={handleSubmit}>
-          <label>
-            Full Name
-            <input type="text" name="name" placeholder="Your full name" value={formData.name} onChange={handleChange} required />
-          </label>
-
-          <label>
-            Email
-            <input type="email" name="email" placeholder="you@example.com" value={formData.email} onChange={handleChange} required />
-          </label>
-
-          <label>
-            Phone Number
-            <input type="tel" name="phone" placeholder="(123) 456-7890" value={formData.phone} onChange={handleChange} required />
-          </label>
-
-          <label>
-            Highest Degree
-            <input type="text" name="degree" placeholder="e.g. Bachelor of Science" value={formData.degree} onChange={handleChange} required />
-          </label>
-
-          <label>
-            Field of Study
-            <input type="text" name="fieldOfStudy" placeholder="e.g. Computer Science" value={formData.fieldOfStudy} onChange={handleChange} required />
-          </label>
-
-          <label>
-            School
-            <input type="text" name="school" placeholder="Your school name" value={formData.school} onChange={handleChange} required />
-          </label>
-
-          <label>
-            From (Year)
-            <input type="number" name="fromYear" placeholder="Start year" min="1900" max="2100" value={formData.fromYear} onChange={handleChange} required />
-          </label>
-
-          <label>
-            To (Year)
-            <input type="number" name="toYear" placeholder="End year or 'Present'" min="1900" max="2100" value={formData.toYear} onChange={handleChange} required />
-          </label>
-
-          <label>
-            Skills (comma separated)
-            <input type="text" name="skills" placeholder="e.g. JavaScript, React, CSS" value={formData.skills} onChange={handleChange} required />
-          </label>
-
-          <label>
-            Description / Cover Letter
-            <textarea name="description" rows="5" placeholder="Tell us about yourself..." value={formData.description} onChange={handleChange} required></textarea>
-          </label>
-
-          <button type="submit" className="submit-btn">
-            Submit Application
-          </button>
-        </form>
-      </main>
-    </>
-  );
+  if (loading) return <><Navb /><main className="apply-workspace"><div className="apply-state">Loading role details...</div></main></>;
+  if (success) return <><Navb /><main className="apply-workspace"><section className="apply-success"><span><Send size={24} /></span><p className="apply-kicker">Application sent</p><h1>You’re all set.</h1><p>Your application for <strong>{job?.title}</strong> is now with {job?.name || "the hiring team"}.</p><div><Link className="apply-primary" to="/jobs">Back to jobs</Link><button className="apply-secondary" onClick={() => navigate(`/jobs/${id}`)}>View role</button></div></section></main></>;
+  return <><Navb /><main className="apply-workspace"><div className="apply-layout"><aside className="apply-summary"><Link className="apply-back" to={`/jobs/${id}`}><ArrowLeft size={16} /> Back to role</Link><span className="apply-kicker">You’re applying for</span><div className="apply-company-mark">{job?.name?.[0] || "J"}</div><h1>{job?.title}</h1><p className="apply-company">{job?.name || "JobsBase company"}</p><div className="apply-meta"><span><MapPin size={16} /> {job?.location || "Location flexible"}</span>{job?.salary && <span><BriefcaseBusiness size={16} /> {job.salary}</span>}</div><div className="apply-summary-block"><strong>About the role</strong><p>{job?.description}</p></div><div className="apply-tags">{String(job?.skills || "").split(",").map((skill) => skill.trim()).filter(Boolean).map((skill) => <span key={skill}>{skill}</span>)}</div></aside><section className="apply-form-panel"><header><span className="apply-kicker">Your application</span><h2>Tell them about yourself</h2><p>Keep it clear and specific. Required fields are marked with an asterisk.</p></header>{error && <div className="apply-error" role="alert">{error}</div>}<form onSubmit={submit}><div className="apply-form-grid"><label><span><UserRound size={15} /> Full name *</span><input name="name" value={form.name} onChange={change} required /></label><label><span><Mail size={15} /> Email *</span><input name="email" type="email" value={form.email} onChange={change} required /></label><label><span><Phone size={15} /> Phone *</span><input name="phone" type="tel" value={form.phone} onChange={change} required /></label><label><span><GraduationCap size={15} /> Highest degree *</span><input name="degree" value={form.degree} onChange={change} required /></label><label><span><GraduationCap size={15} /> Field of study *</span><input name="fieldOfStudy" value={form.fieldOfStudy} onChange={change} required /></label><label><span><GraduationCap size={15} /> School *</span><input name="school" value={form.school} onChange={change} required /></label><label><span>From year *</span><input name="fromYear" type="number" min="1900" max="2100" value={form.fromYear} onChange={change} required /></label><label><span>To year *</span><input name="toYear" type="number" min="1900" max="2100" value={form.toYear} onChange={change} required /></label><label className="apply-wide"><span><BriefcaseBusiness size={15} /> Skills *</span><input name="skills" value={form.skills} onChange={change} placeholder="React, communication, research" required /></label><label className="apply-wide"><span>Cover note *</span><textarea name="description" rows="6" value={form.description} onChange={change} placeholder="Why would you be a good fit for this role?" required /></label></div><div className="apply-actions"><Link className="apply-secondary" to={`/jobs/${id}`}>Cancel</Link><button className="apply-primary" type="submit" disabled={submitting}>{submitting ? "Sending application..." : <>Submit application <Send size={16} /></>}</button></div></form></section></div></main></>;
 }
-
-export default JobApply;

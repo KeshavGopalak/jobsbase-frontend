@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Search, Plus, BriefcaseBusiness } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
 import BusinessNavbar from "./BusinessNavbar";
@@ -10,6 +11,7 @@ function ManageJobs() {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [search, setSearch] = useState("");
   const [isDarkMode, setIsDarkMode] = useState(
     typeof window !== "undefined" && document.body.classList.contains("dark-mode")
   );
@@ -40,14 +42,18 @@ function ManageJobs() {
     fetchJobs();
   }, [businessId]);
 
+  const visibleJobs = jobs.filter((job) => `${job.title} ${job.location} ${job.description}`.toLowerCase().includes(search.toLowerCase()));
+
   return (
     <>
       <BusinessNavbar />
       <main className={`container py-5 ${isDarkMode ? "dark-mode" : ""}`}>
-        <div className="text-center mb-5">
-          <h1 className="display-5 fw-bold text-primary">Manage Jobs</h1>
-          <p className="lead text-secondary">View and manage all your job postings</p>
+        <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+          <div><span className="jobs-kicker"><BriefcaseBusiness size={14} /> Hiring workspace</span><h1 className="display-5 fw-bold mt-2 mb-2">Manage Jobs</h1><p className="lead text-secondary mb-0">Review and manage the roles posted by your business.</p></div>
+          <NavLink to="/business/post-job" className="btn btn-primary"><Plus size={16} className="me-1" /> Post a job</NavLink>
         </div>
+
+        {!loading && jobs.length > 0 && <div className="jobs-toolbar mb-4"><div className="jobs-search"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search your job postings" /></div><span className="text-secondary small">{visibleJobs.length} of {jobs.length} roles</span></div>}
 
         {loading && (
           <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '40vh' }}>
@@ -63,19 +69,19 @@ function ManageJobs() {
           </div>
         )}
 
-        {!loading && jobs.length === 0 && (
+        {!loading && visibleJobs.length === 0 && (
           <div className="text-center">
             <i className="bi bi-briefcase display-1 text-muted mb-3"></i>
-            <p className="fs-4 text-muted">No jobs found.</p>
+            <p className="fs-4 text-muted">{jobs.length ? "No jobs match your search." : "You are not hiring for anything yet."}</p>
             <NavLink to="/business/post-job" className="btn btn-primary">
               Post Your First Job
             </NavLink>
           </div>
         )}
 
-        {!loading && jobs.length > 0 && (
+        {!loading && visibleJobs.length > 0 && (
           <div className="row g-4">
-            {jobs.map((job, index) => (
+            {visibleJobs.map((job, index) => (
               <div key={job._id} className="col-lg-6">
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}

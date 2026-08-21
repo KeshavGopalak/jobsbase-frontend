@@ -30,6 +30,7 @@ import ManageJobs from "./Components/BusinessHome/ManageJobs.jsx";
 import TestingGrounds from "./Components/BusinessHome/TestingGrounds.jsx";
 import AdminDashboard from "./Components/AdminDashboard.jsx";
 import Content from "./Components/home/Content.jsx";
+import BusinessAnalytics from "./Components/BusinessHome/BusinessAnalytics.jsx";
 
 // ------------------------
 // SAFE Request()
@@ -62,13 +63,15 @@ const getSessionValue = (key) => {
   }
 };
 
+const getHomePath = (userType) => userType === "admin" ? "/admin" : userType === "business" ? "/business" : "/home";
+
 // Auth Redirect Route
 const AuthRedirectRoute = ({ children }) => {
   const email = getSessionValue("email");
   const userType = getSessionValue("ut");
 
   if (email && userType) {
-    return <Navigate to={userType === "admin" ? "/admin" : userType === "business" ? "/business" : "/home"} replace />;
+    return <Navigate to={getHomePath(userType)} replace />;
   }
 
   return children;
@@ -81,7 +84,7 @@ const ProtectedRoute = ({ children }) => {
 
   if (!email || !userType) return <Navigate to="/login" />;
 
-  if (userType === "business") return <Navigate to="." replace />;
+  if (userType === "business") return <Navigate to="/business" replace />;
 
   return children;
 };
@@ -92,7 +95,7 @@ const RootRedirect = () => {
   const userType = getSessionValue("ut");
 
   if (email && userType) {
-    return <Navigate to={userType === "admin" ? "/admin" : userType === "business" ? "/business" : "/home"} replace />;
+    return <Navigate to={getHomePath(userType)} replace />;
   }
   return <Home />;
 };
@@ -104,7 +107,7 @@ const BusinessProtectedRoute = ({ children }) => {
 
   if (!email || !userType) return <Navigate to="/login" />;
 
-  if (userType !== "business") return <Navigate to="." replace />;
+  if (userType !== "business") return <Navigate to="/home" replace />;
 
   return children;
 };
@@ -161,6 +164,7 @@ function App() {
         <Route path="/business/report" element={<BusinessProtectedRoute><BusinessReport /></BusinessProtectedRoute>} />
         <Route path="/business/manage-applicants/:id" element={<BusinessProtectedRoute><ManageApplicants /></BusinessProtectedRoute>} />
         <Route path="/business/manage-jobs" element={<BusinessProtectedRoute><ManageJobs /></BusinessProtectedRoute>} />
+        <Route path="/business/analytics" element={<BusinessProtectedRoute><BusinessAnalytics /></BusinessProtectedRoute>} />
         <Route path="/business/testing-grounds" element={<BusinessProtectedRoute><TestingGrounds /></BusinessProtectedRoute>} />
       </Routes>
     </BrowserRouter>
