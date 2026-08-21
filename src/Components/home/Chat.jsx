@@ -3,24 +3,16 @@ import { motion } from "framer-motion";
 import Navb from "./HomeNav";
 import "../../styles/Chat.css";
 import 'bootstrap/dist/css/bootstrap.min.css';
-
-const businessChats = {
-  "TechNova": [
-    { id: 1, sender: "business", text: "Welcome to TechNova! How can we help?", time: "10:00 AM" },
-  ],
-  "CreativeBits": [
-    { id: 1, sender: "business", text: "CreativeBits here. What do you need assistance with?", time: "10:00 AM" },
-  ],
-  "CloudCore": [
-    { id: 1, sender: "business", text: "CloudCore support at your service!", time: "10:00 AM" },
-  ],
-};
+import { apiFetch } from "../../api.js";
 
 const Chat = () => {
-  const [currentBusiness, setCurrentBusiness] = useState("TechNova");
-  const [messages, setMessages] = useState(businessChats[currentBusiness]);
+  const [businesses, setBusinesses] = useState([]);
+  const [contacts, setContacts] = useState([]);
+  const [currentBusiness, setCurrentBusiness] = useState("");
+  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [newMessageId, setNewMessageId] = useState(null);
+  const [status, setStatus] = useState("");
   const [isDarkMode, setIsDarkMode] = useState(
     typeof window !== "undefined" && document.body.classList.contains("dark-mode")
   );
@@ -34,25 +26,35 @@ const Chat = () => {
     return () => observer.disconnect();
   }, []);
 
-  const handleBusinessChange = (e) => {
-    const selected = e.target.value;
-    setCurrentBusiness(selected);
-    setMessages(businessChats[selected]);
-    setInput("");
-  };
+  const userId = JSON.parse(localStorage.getItem("id") || "null");
+
+  useEffect(() => {
+    if (!userId) return;
+    Promise.all([
+      fetch(`${import.meta.env.VITE_API_URL || "http://localhost:9000"}/businesses`).then((response) => response.json()),
+      apiFetch(`/getcontacts/${userId}`).then((response) => response.json())
+    ]).then(([businessData, contactData]) => {
+      setBusinesses(Array.isArray(businessData) ? businessData : []);
+      setContacts(contactData.contacts || []);
+      if (!currentBusiness) setCurrentBusiness(contactData.contacts?.[0]?.contactId || businessData[0]?._id || "");
+    }).catch(() => { setBusinesses([]); setContacts([]); setStatus("Could not load businesses or conversations."); });
+  }, [userId]);
+
+  useEffect(() => {
+    if (!userId || !currentBusiness) return;
+    const loadThread = () => apiFetch(`/thread?u1=${userId}&u2=${currentBusiness}`).then((response) => response.json()).then((data) => setMessages(data.chat?.chats || [])).catch(() => { setMessages([]); setStatus("Could not load this conversation."); });
+    loadThread();
+    const poll = window.setInterval(loadThread, 2500);
+    return () => window.clearInterval(poll);
+  }, [userId, currentBusiness]);
+
+  const handleBusinessChange = (e) => { setCurrentBusiness(e.target.value); setInput(""); };
 
   const handleSend = () => {
     if (!input.trim()) return;
-    const newMsg = { 
-      id: messages.length + 1, 
-      sender: "user", 
-      text: input.trim(),
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    };
-
-    setMessages((msgs) => [...msgs, newMsg]);
-    setNewMessageId(newMsg.id);
-    setInput("");
+    if (!currentBusiness || !userId) return;
+    setStatus("");
+    apiFetch("/find-create-contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ u1: userId, u2: currentBusiness, user1_type: "individual", user2_type: "business", message: input.trim(), sender: userId, receiver: currentBusiness }) }).then((response) => response.json()).then((data) => { if (data.error) throw new Error(data.error); setMessages(data.chat?.chats || []); setInput(""); }).catch((error) => setStatus(error.message || "Message could not be sent."));
   };
 
   useEffect(() => {
@@ -84,6 +86,7 @@ const Chat = () => {
 
         <div className="row justify-content-center">
           <div className="col-lg-8">
+            {status && <div className="alert alert-danger" role="alert">{status}</div>}
             {/* Business Selector */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -105,9 +108,9 @@ const Chat = () => {
                       value={currentBusiness}
                       onChange={handleBusinessChange}
                     >
-                      {Object.keys(businessChats).map((business) => (
-                        <option key={business} value={business}>
-                          {business}
+                      {businesses.map((business) => (
+                        <option key={business._id} value={business._id}>
+                          {business.name}
                         </option>
                       ))}
                     </select>
@@ -128,7 +131,7 @@ const Chat = () => {
               <div className="card-header bg-primary text-white p-3">
                 <div className="d-flex align-items-center">
                   <div className="bg-success rounded-circle me-3" style={{width: '12px', height: '12px'}}></div>
-                  <h3 className="h6 fw-bold mb-0">{currentBusiness}</h3>
+                  <h3 className="h6 fw-bold mb-0">{currentBusiness || "Select a business"}</h3>
                   <small className="ms-auto opacity-75">Online</small>
                 </div>
               </div>
@@ -136,26 +139,26 @@ const Chat = () => {
               {/* Messages Area */}
               <div className="card-body p-0" style={{ height: '380px', overflowY: 'auto' }}>
                 <div className="p-3">
-                  {messages.map(({ id, sender, text, time }) => (
+                  {messages.map(({ id, source, message, timestamps }) => (
                     <motion.div
                       key={id}
                       initial={id === newMessageId ? { opacity: 0, y: 20 } : false}
                       animate={id === newMessageId ? { opacity: 1, y: 0 } : false}
                       transition={{ duration: 0.3 }}
-                      className={`d-flex mb-3 ${sender === 'user' ? 'justify-content-end' : 'justify-content-start'}`}
+                      className={`d-flex mb-3 ${String(source) === String(userId) ? 'justify-content-end' : 'justify-content-start'}`}
                     >
-                      <div className={`d-flex flex-column ${sender === 'user' ? 'align-items-end' : 'align-items-start'}`}>
+                      <div className={`d-flex flex-column ${String(source) === String(userId) ? 'align-items-end' : 'align-items-start'}`}>
                         <div
-                          className={`rounded-3 px-3 py-2 shadow-sm ${
-                            sender === 'user' 
+                          className={`message-bubble rounded-3 px-3 py-2 shadow-sm ${
+                            String(source) === String(userId) 
                               ? 'bg-primary text-white' 
                               : 'bg-light text-dark border'
                           }`}
                           style={{ maxWidth: '75%' }}
                         >
-                          <p className="mb-0">{text}</p>
+                          <p className="mb-0">{message}</p>
                         </div>
-                        <small className="text-muted mt-1">{time}</small>
+                        <small className="text-muted mt-1">{new Date(timestamps).toLocaleTimeString()}</small>
                       </div>
                     </motion.div>
                   ))}

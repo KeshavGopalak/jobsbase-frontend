@@ -5,6 +5,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import Navb from "./HomeNav";
 
 function Upload() {
+  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [file, setFile] = useState(null);
@@ -44,12 +45,17 @@ function Upload() {
 
     setUploading(true);
     
-    // Simulate upload
-    setTimeout(() => {
-      setSubmitted(true);
-      setError("");
-      setUploading(false);
-    }, 2000);
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const response = await fetch(`${API_URL}/content`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ownerId: JSON.parse(localStorage.getItem("id") || "null"), title, description, category: "course", fileName: file.name, mimeType: file.type, fileData: reader.result }) });
+        if (!response.ok) throw new Error("Upload failed");
+        setSubmitted(true); setError("");
+      } catch (uploadError) { setError(uploadError.message); }
+      finally { setUploading(false); }
+    };
+    reader.onerror = () => { setError("Could not read the selected file"); setUploading(false); };
+    reader.readAsDataURL(file);
   };
 
   const resetForm = () => {

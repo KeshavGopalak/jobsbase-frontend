@@ -95,7 +95,7 @@ function Navbar() {
     };
 
     return (
-        <nav style={navbarStyle}>
+        <nav className="app-navbar" style={navbarStyle}>
             <div style={containerStyle}>
                 <NavLink 
                     to="/" 
@@ -140,7 +140,7 @@ function Navbar() {
                         onClick={() => setIsOpen(false)}
                     >
                         <i className="bi bi-info-circle me-2"></i>
-                        About
+                        About Us
                     </NavLink>
                 </div>
 

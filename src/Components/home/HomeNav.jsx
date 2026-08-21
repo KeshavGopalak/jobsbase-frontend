@@ -48,7 +48,7 @@ function Navb({ userName = "User" }) {
     <motion.nav 
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="navbar navbar-expand-lg navbar-light bg-white shadow-sm border-bottom sticky-top"
+      className="app-navbar navbar navbar-expand-lg navbar-light bg-white shadow-sm border-bottom sticky-top"
     >
       <div className="container-fluid">
         <NavLink 

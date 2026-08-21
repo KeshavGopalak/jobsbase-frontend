@@ -28,6 +28,8 @@ import JobApply from "./Components/home/JobApply.jsx";
 import ManageApplicants from "./Components/BusinessHome/ManageApplicants.jsx";
 import ManageJobs from "./Components/BusinessHome/ManageJobs.jsx";
 import TestingGrounds from "./Components/BusinessHome/TestingGrounds.jsx";
+import AdminDashboard from "./Components/AdminDashboard.jsx";
+import Content from "./Components/home/Content.jsx";
 
 // ------------------------
 // SAFE Request()
@@ -66,7 +68,7 @@ const AuthRedirectRoute = ({ children }) => {
   const userType = getSessionValue("ut");
 
   if (email && userType) {
-    return <Navigate to={userType === "business" ? "/business" : "/home"} replace />;
+    return <Navigate to={userType === "admin" ? "/admin" : userType === "business" ? "/business" : "/home"} replace />;
   }
 
   return children;
@@ -90,7 +92,7 @@ const RootRedirect = () => {
   const userType = getSessionValue("ut");
 
   if (email && userType) {
-    return <Navigate to={userType === "business" ? "/business" : "/home"} replace />;
+    return <Navigate to={userType === "admin" ? "/admin" : userType === "business" ? "/business" : "/home"} replace />;
   }
   return <Home />;
 };
@@ -104,6 +106,13 @@ const BusinessProtectedRoute = ({ children }) => {
 
   if (userType !== "business") return <Navigate to="." replace />;
 
+  return children;
+};
+
+const AdminProtectedRoute = ({ children }) => {
+  const userType = getSessionValue("ut");
+  const token = localStorage.getItem("authToken");
+  if (!token || userType !== "admin") return <Navigate to="/login" replace />;
   return children;
 };
 
@@ -139,11 +148,14 @@ function App() {
         <Route path="/report" element={<ProtectedRoute><Report /></ProtectedRoute>} />
         <Route path="/chat" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
         <Route path="/follow" element={<ProtectedRoute><Follow /></ProtectedRoute>} />
+        <Route path="/content" element={<ProtectedRoute><Content /></ProtectedRoute>} />
+        <Route path="/admin" element={<AdminProtectedRoute><AdminDashboard /></AdminProtectedRoute>} />
 
         {/* Business only */}
         <Route path="/business" element={<BusinessProtectedRoute><BusinessHome /></BusinessProtectedRoute>} />
         <Route path="/business/post-job" element={<BusinessProtectedRoute><PostJob /></BusinessProtectedRoute>} />
         <Route path="/business/chat/:id" element={<BusinessProtectedRoute><BusinessChat /></BusinessProtectedRoute>} />
+        <Route path="/business/chat" element={<BusinessProtectedRoute><BusinessChat /></BusinessProtectedRoute>} />
         <Route path="/business/profile" element={<BusinessProtectedRoute><BusinessProfile /></BusinessProtectedRoute>} />
         <Route path="/business/upload" element={<BusinessProtectedRoute><BusinessUpload /></BusinessProtectedRoute>} />
         <Route path="/business/report" element={<BusinessProtectedRoute><BusinessReport /></BusinessProtectedRoute>} />

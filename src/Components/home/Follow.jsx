@@ -4,6 +4,8 @@ import "../../styles/Follow.css";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import Navb from "./HomeNav";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
+
 const sampleBusinesses = [
   { 
     id: 1, 
@@ -59,11 +61,24 @@ const sampleIndividuals = [
 ];
 
 function Follow() {
+  const userId = JSON.parse(localStorage.getItem("id") || "null");
+  const [businesses, setBusinesses] = useState([]);
   const [followedBusinesses, setFollowedBusinesses] = useState([]);
   const [followedIndividuals, setFollowedIndividuals] = useState([]);
   const [isDarkMode, setIsDarkMode] = useState(
     typeof window !== "undefined" && document.body.classList.contains("dark-mode")
   );
+
+  useEffect(() => {
+    if (!userId) return;
+    Promise.all([
+      fetch(`${API_URL}/businesses`).then((response) => response.json()),
+      fetch(`${API_URL}/following/${userId}`).then((response) => response.json())
+    ]).then(([businessData, followingData]) => {
+      setBusinesses(businessData);
+      setFollowedBusinesses((followingData.following || []).map((item) => item.businessId?._id || item.businessId));
+    }).catch(() => setBusinesses([]));
+  }, [userId]);
 
   // Dark mode observer
   useEffect(() => {
@@ -74,10 +89,10 @@ function Follow() {
     return () => observer.disconnect();
   }, []);
 
-  const toggleBusinessFollow = (id) => {
-    setFollowedBusinesses((prev) =>
-      prev.includes(id) ? prev.filter((b) => b !== id) : [...prev, id]
-    );
+  const toggleBusinessFollow = async (id) => {
+    const response = await fetch(`${API_URL}/follow`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId, businessId: id }) });
+    const data = await response.json();
+    setFollowedBusinesses((prev) => data.following ? [...prev, id] : prev.filter((businessId) => businessId !== id));
   };
 
   const toggleIndividualFollow = (id) => {
@@ -113,11 +128,12 @@ function Follow() {
           </div>
           
           <div className="row g-4">
-            {sampleBusinesses.map((business, index) => {
-              const isFollowed = followedBusinesses.includes(business.id);
+            {businesses.map((business, index) => {
+              const businessId = business._id;
+              const isFollowed = followedBusinesses.includes(businessId);
               return (
                 <motion.div
-                  key={business.id}
+                  key={businessId}
                   className="col-md-6 col-lg-4"
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -141,11 +157,11 @@ function Follow() {
                       <div className="d-flex justify-content-center gap-3 mb-3 small text-muted">
                         <span>
                           <i className="bi bi-people-fill me-1"></i>
-                          {business.followers.toLocaleString()} followers
+                          {business.followers || 0} followers
                         </span>
                         <span>
                           <i className="bi bi-tag-fill me-1"></i>
-                          {business.industry}
+                          {business.industry || "Business"}
                         </span>
                       </div>
                       
@@ -157,7 +173,7 @@ function Follow() {
                             ? "btn-outline-primary" 
                             : "btn-primary"
                         }`}
-                        onClick={() => toggleBusinessFollow(business.id)}
+                        onClick={() => toggleBusinessFollow(businessId)}
                       >
                         <i className={`bi ${isFollowed ? 'bi-check-circle-fill' : 'bi-plus-circle-fill'} me-2`}></i>
                         {isFollowed ? "Following" : "Follow"}

@@ -3,6 +3,7 @@ import BusinessNavbar from "../BusinessHome/BusinessNavbar.jsx";
 import "bootstrap/dist/css/bootstrap.min.css";
 
 function BusinessProfile() {
+  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
   const [profile, setProfile] = useState({
     companyName: "",
     email: "",
@@ -14,6 +15,12 @@ function BusinessProfile() {
   const [isDarkMode, setIsDarkMode] = useState(
     typeof window !== "undefined" && document.body.classList.contains("dark-mode")
   );
+
+  useEffect(() => {
+    const id = JSON.parse(localStorage.getItem("id") || "null");
+    if (!id) return;
+    fetch(`${API_URL}/getuserprofile?userId=${id}`).then((response) => response.json()).then((data) => setProfile({ companyName: data.firstname || "", email: data.email || "", phone: data.phone || "", address: data.address || "", website: data.website || "", description: data.description || "" })).catch(() => {});
+  }, []);
 
   // Dark mode observer
   useEffect(() => {
@@ -28,9 +35,11 @@ function BusinessProfile() {
     setProfile({ ...profile, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    alert(`Profile Updated:\n${JSON.stringify(profile, null, 2)}`);
+    const id = JSON.parse(localStorage.getItem("id") || "null");
+    const response = await fetch(`${API_URL}/userprofile`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: id, firstname: profile.companyName, email: profile.email, phone: profile.phone, address: profile.address, website: profile.website, description: profile.description }) });
+    if (!response.ok) alert("Profile update failed");
   };
 
   return (

@@ -44,10 +44,17 @@ const notificationsData = [
 ];
 
 function Notifications() {
-  const [notifications, setNotifications] = useState(notificationsData);
+  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
+  const userId = JSON.parse(localStorage.getItem("id") || "null");
+  const [notifications, setNotifications] = useState([]);
   const [isDarkMode, setIsDarkMode] = useState(
     typeof window !== "undefined" && document.body.classList.contains("dark-mode")
   );
+
+  useEffect(() => {
+    if (!userId) return;
+    fetch(`${API_URL}/notifications/${userId}`).then((response) => response.json()).then(setNotifications).catch(() => setNotifications([]));
+  }, [userId]);
 
   // Dark mode observer
   useEffect(() => {
@@ -58,7 +65,8 @@ function Notifications() {
     return () => observer.disconnect();
   }, []);
 
-  const markAsRead = (id) => {
+  const markAsRead = async (id) => {
+    await fetch(`${API_URL}/notifications/${id}/read`, { method: "PATCH" });
     setNotifications(prev => 
       prev.map(notif => 
         notif.id === id ? { ...notif, read: true } : notif
@@ -66,7 +74,8 @@ function Notifications() {
     );
   };
 
-  const markAllAsRead = () => {
+  const markAllAsRead = async () => {
+    await fetch(`${API_URL}/notifications/${userId}/read-all`, { method: "PATCH" });
     setNotifications(prev => 
       prev.map(notif => ({ ...notif, read: true }))
     );

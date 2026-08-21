@@ -5,6 +5,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import Navb from "./HomeNav";
 
 function Report() {
+  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
   const [formData, setFormData] = useState({
     activityType: "",
     description: "",
@@ -43,12 +44,12 @@ function Report() {
 
     setSubmitting(true);
     
-    // Simulate API call
-    setTimeout(() => {
-      setSubmitted(true);
-      setError("");
-      setSubmitting(false);
-    }, 1500);
+    try {
+      const response = await fetch(`${API_URL}/reports`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reporterId: JSON.parse(localStorage.getItem("id") || "null"), subject: formData.activityType, description: formData.description }) });
+      if (!response.ok) throw new Error("Could not submit report");
+      setSubmitted(true); setError("");
+    } catch (submitError) { setError(submitError.message); }
+    finally { setSubmitting(false); }
   };
 
   const resetForm = () => {

@@ -32,7 +32,7 @@ function HomePage() {
               className="card shadow-lg mx-auto p-5 mb-5 bg-body rounded text-center"
               style={{ maxWidth: 800 }}
             >
-              <h1 className="display-4 fw-bold mb-3 text-primary">JOBSBASE</h1>
+              <h1 className="display-4 fw-bold mb-3 color">JOBSBASE</h1>
               <p className="lead mb-4 text-secondary">
                 Your Ultimate Destination for Career Heroes! Unlock Opportunities, Build Your Legacy, and Join the Workforce Revolution.
               </p>

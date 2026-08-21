@@ -46,6 +46,12 @@ function SignedInHomePage() {
       icon: "bi-people-fill",
       description: "Follow businesses & people"
     },
+    {
+      path: "/content",
+      label: "Courses & Videos",
+      icon: "bi-play-btn-fill",
+      description: "Learn from the community"
+    },
   ];
 
   const feedItems = [

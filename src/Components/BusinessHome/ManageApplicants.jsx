@@ -1,11 +1,13 @@
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import BusinessNavbar from "../BusinessHome/BusinessNavbar.jsx";
 import 'bootstrap/dist/css/bootstrap.min.css';
+import { apiFetch } from "../../api.js";
 
 function ManageApplicants() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [applicantData, setApplicantData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -36,6 +38,8 @@ function ManageApplicants() {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState(null);
   const [deleteSuccess, setDeleteSuccess] = useState(null);
+  const [chatError, setChatError] = useState(null);
+  const [deleteConfirm, setDeleteConfirm] = useState(false);
 
   // Dark mode observer
   useEffect(() => {
@@ -67,44 +71,28 @@ function ManageApplicants() {
     }
     fetchData();
   }, [id]);
-function handleChat() {
-    if (applicants.length === 0) {
-      alert("No applicants to chat with.");
-      return;
-    }
-    const firstApplicant = applicants[0];
-    const userId = localStorage.getItem("id");
-    if (!userId) {
-      alert("User ID not found. Please log in again.");
-      return;
-    }
+async function handleChat(applicant) {
+    setChatError(null);
+    const userId = JSON.parse(localStorage.getItem("id") || "null");
+    if (!userId || !applicant?.userId) { setChatError("This applicant does not have a linked account yet."); return; }
     const payload = {
       u1: userId,
-      u2: firstApplicant._id,
+      u2: applicant.userId || undefined,
+      u2Email: applicant.email,
       user1_type: "business",
       user2_type: "individual",
       message: "Hello! I would like to connect with you regarding your application.",
       sender: userId,
-      receiver: firstApplicant._id
+      receiver: applicant.userId || undefined
     };
-    fetch("https://jobsbase-backend.onrender.com/find-create-contact", {
+    const response = await apiFetch("/find-create-contact", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
-    })
-      .then(res => res.json())
-      .then(data => {
-        if (data.error) {
-          alert(`Error: ${data.error}`);
-        } else {
-          alert("Chat initiated successfully!");
-          window.location.href = `/business/chat/${data.chat._id}`;
-        }
-      })
-      .catch(err => {
-        console.error("Chat initiation failed:", err);
-        alert("Failed to initiate chat. Please try again later.");
-      });
+    });
+    const data = await response.json();
+    if (!response.ok || data.error) { setChatError(data.error || "Failed to start chat."); return; }
+    navigate(`/business/chat?u1=${encodeURIComponent(userId)}&u2=${encodeURIComponent(applicant.userId)}`);
 }
   // Open edit modal and prefill form
   const handleEditJob = () => {
@@ -175,9 +163,7 @@ function handleChat() {
 
   // Handle delete job
   const handleDeleteJob = async () => {
-    if (!window.confirm("Are you sure you want to delete this job? This action cannot be undone.")) {
-      return;
-    }
+    if (!deleteConfirm) { setDeleteConfirm(true); return; }
     setDeleteLoading(true);
     setDeleteError(null);
     setDeleteSuccess(null);
@@ -189,6 +175,7 @@ function handleChat() {
       if (!response.ok) throw new Error("Failed to delete job");
 
       setDeleteSuccess("Job deleted successfully!");
+      setDeleteConfirm(false);
       setTimeout(() => {
         window.location.href = "/business/manage-jobs"; // Adjust redirect path if needed
       }, 1500);
@@ -292,6 +279,12 @@ function handleChat() {
                 {deleteSuccess}
               </div>
             )}
+            {deleteConfirm && !deleteLoading && (
+              <div className="alert alert-warning d-flex align-items-center justify-content-between mt-3">
+                <span>This will permanently delete the job and its applicant view.</span>
+                <div className="d-flex gap-2"><button className="btn btn-sm btn-danger" onClick={handleDeleteJob}>Delete</button><button className="btn btn-sm btn-outline-secondary" onClick={() => setDeleteConfirm(false)}>Cancel</button></div>
+              </div>
+            )}
           </motion.div>
         )}
       </main>
@@ -388,6 +381,7 @@ function handleChat() {
                           <th>School</th>
                           <th>Skills</th>
                           <th>Description</th>
+                          <th>Chat</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -399,6 +393,7 @@ function handleChat() {
                             <td>{app.school}</td>
                             <td>{app.skills}</td>
                             <td>{app.description}</td>
+                            <td><button className="btn btn-sm btn-primary" onClick={() => handleChat(app)}>Chat</button></td>
                           </tr>
                         ))}
                       </tbody>
@@ -410,9 +405,7 @@ function handleChat() {
                 <button type="button" className="btn btn-secondary" onClick={() => setShowModal(false)}>
                   Close
                 </button>
-                <button className="btn btn-primary" onClick={handleChat}>
-                  Chat
-                </button>
+                {chatError && <div className="alert alert-danger mb-0 me-auto">{chatError}</div>}
               </div>
             </div>
           </div>

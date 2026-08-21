@@ -1,239 +1,32 @@
-import { NavLink } from "react-router-dom";
-import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, BriefcaseBusiness, Building2, CheckCircle2, LockKeyhole, Mail } from "lucide-react";
 import Navbar from "./Navbar";
-import "../../styles/SignIn.css";  // keep your styling
-import CryptoJS from "crypto-js";
+import { API_URL } from "../../api.js";
+import "../../styles/SignIn.css";
 
-async function invlogin(event) {
-  event.preventDefault();
+export default function SignIn() {
+  const [accountType, setAccountType] = useState("individual");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const email = event.target[0].value;
-  const password = event.target[1].value;
+  const submit = async (event) => {
+    event.preventDefault();
+    setError(""); setLoading(true);
+    try {
+      const response = await fetch(`${API_URL}/${accountType === "business" ? "busilogin" : "login"}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || data.message || "Unable to sign in");
+      localStorage.setItem("user", JSON.stringify({ firstname: data.userName, _id: data.id, role: data.role }));
+      localStorage.setItem("id", JSON.stringify(data.id)); localStorage.setItem("authToken", data.token);
+      sessionStorage.setItem("ut", JSON.stringify(data.ut)); sessionStorage.setItem("email", JSON.stringify(data.email));
+      window.location.assign(data.ut === "admin" ? "/admin" : data.ut === "business" ? "/business" : "/home");
+    } catch (submitError) { setError(submitError.message || "Unable to sign in"); }
+    finally { setLoading(false); }
+  };
 
-  try {
-    const response = await fetch("https://jobsbase-backend.onrender.com/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-
-    const data = await response.json();
-    console.log(data);
-    if (response.ok) {
-      alert("Login successful!");
-      localStorage.setItem("user", JSON.stringify(data.userName));
-      sessionStorage.setItem("ut", JSON.stringify(data.ut));
-      sessionStorage.setItem("email", JSON.stringify(data.email));
-      localStorage.setItem("id", JSON.stringify(data.id));
-      window.location.href = "/home";
-    } else {
-      alert("Login failed: " + data.message);
-    }
-  } catch (error) {
-    console.error("Login error:", error);
-  }
+  const business = accountType === "business";
+  return <><Navbar /><main className="signin-page"><section className="signin-layout"><div className="signin-intro"><span className="signin-eyebrow"><CheckCircle2 size={15} /> Your next move starts here</span><h1>Find the work that fits your ambition.</h1><p>JobsBase brings job hunters and growing businesses into the same focused workspace.</p><div className="signin-points"><span><BriefcaseBusiness size={17} /> Discover real opportunities</span><span><Building2 size={17} /> Meet teams that are hiring</span></div></div><div className="signin-panel"><div className="signin-panel-head"><span className="signin-icon">{business ? <Building2 size={22} /> : <BriefcaseBusiness size={22} />}</span><div><span className="signin-kicker">Welcome back</span><h2>Sign in to JobsBase</h2></div></div><div className="signin-switch"><button className={!business ? "active" : ""} onClick={() => { setAccountType("individual"); setError(""); }} type="button">Job hunter</button><button className={business ? "active" : ""} onClick={() => { setAccountType("business"); setError(""); }} type="button">Business</button></div>{error && <div className="signin-error" role="alert">{error}</div>}<form onSubmit={submit}><label>Email address<div className="signin-input"><Mail size={17} /><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={business ? "team@company.com" : "you@example.com"} required /></div></label><label>Password<div className="signin-input"><LockKeyhole size={17} /><input type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" required /></div></label><button className="signin-submit" type="submit" disabled={loading}>{loading ? "Signing in..." : <>Continue <ArrowRight size={17} /></>}</button></form><p className="signin-footer">New to JobsBase? <Link to={business ? "/business-signup" : "/individual-signup"}>Create an account</Link></p></div></section></main></>;
 }
-
-async function busilogin(event) {
-  event.preventDefault();
-
-  const email = event.target[0].value;
-  const password = event.target[1].value;
-
-  try {
-    const response = await fetch("https://jobsbase-backend.onrender.com/busilogin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-
-    const data = await response.json();
-    console.log(data);
-    if (response.ok) {
-      alert("Login successful!");
-      sessionStorage.setItem("ut", JSON.stringify(data.ut));
-      sessionStorage.setItem("email", JSON.stringify(data.email));
-      localStorage.setItem("user", JSON.stringify(data.userName));
-      localStorage.setItem("id", JSON.stringify(data.id));
-      window.location.href = "/business";
-    } else {
-      alert("Login failed: " + data.message);
-    }
-  } catch (error) {
-    console.error("Login error:", error);
-  }
-}
-
-function SignIn() {
-  const [isDarkMode, setIsDarkMode] = useState(
-    typeof window !== "undefined" && document.body.classList.contains("dark-mode")
-  );
-
-  // Dark mode observer
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setIsDarkMode(document.body.classList.contains("dark-mode"));
-    });
-    observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <>
-      <Navbar />
-      <main className={`${isDarkMode ? "dark-mode" : ""}`} style={{ 
-        minHeight: "100vh",
-        backgroundColor: isDarkMode ? '#1a1a1a' : '#f8f9fa',
-        paddingTop: '2rem',
-        paddingBottom: '2rem'
-      }}>
-        <div className="container" style={{ maxWidth: '1200px' }}>
-          {/* Header */}
-          <motion.div
-            initial={{ opacity: 0, y: -30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.2 }}
-            className="text-center mb-4"
-          >
-            <div className="card shadow-lg mx-auto p-4 bg-body rounded" style={{ maxWidth: 600 }}>
-              <h1 className="h3 fw-bold mb-3 text-primary">Sign In to JobsBase</h1>
-              <p className="text-secondary mb-0">
-                Choose your path and unlock your future.
-              </p>
-            </div>
-          </motion.div>
-
-          {/* Login Forms */}
-          <div className="row g-3 justify-content-center" style={{ maxWidth: '1000px', margin: '0 auto' }}>
-            {/* Individual Login */}
-            <motion.div
-              className="col-12 col-lg-6"
-              initial={{ opacity: 0, x: -50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 1 }}
-              viewport={{ once: true }}
-            >
-              <div className="card shadow-lg border-0 bg-body rounded h-100">
-                <div className="card-body p-4">
-                  <header className="text-center mb-3 border-bottom pb-3">
-                    <div className="mb-2">
-                      <i className="bi bi-person-fill text-primary" style={{ fontSize: '2rem' }}></i>
-                    </div>
-                    <h2 className="h5 fw-bold text-primary mb-0">Individual Login</h2>
-                  </header>
-                  
-                  <form onSubmit={invlogin}>
-                    <div className="mb-3">
-                      <label className="form-label fw-semibold text-secondary small">
-                        <i className="bi bi-envelope-fill me-1"></i>Email Address
-                      </label>
-                      <input
-                        type="email"
-                        placeholder="Enter Your Email"
-                        className="form-control"
-                        required
-                      />
-                    </div>
-                    <div className="mb-3">
-                      <label className="form-label fw-semibold text-secondary small">
-                        <i className="bi bi-lock-fill me-1"></i>Password
-                      </label>
-                      <input
-                        type="password"
-                        placeholder="Enter Your Password"
-                        className="form-control"
-                        required
-                      />
-                    </div>
-                    <button type="submit" className="btn btn-warning w-100 fw-bold shadow-sm">
-                      <i className="bi bi-box-arrow-in-right me-2"></i>Login
-                    </button>
-                  </form>
-                  
-                  <div className="mt-3 text-center">
-                    <a href="#" className="text-decoration-none text-primary small">
-                      <i className="bi bi-question-circle me-1"></i>Forgot password?
-                    </a>
-                  </div>
-                  <div className="mt-2 text-center">
-                    <small className="text-muted">
-                      New To JobsBase?{" "}
-                      <NavLink to="/individual-signup" className="text-decoration-none text-primary fw-semibold">
-                        Sign up
-                      </NavLink>
-                    </small>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Business Login */}
-            <motion.div
-              className="col-12 col-lg-6"
-              initial={{ opacity: 0, x: 50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 1 }}
-              viewport={{ once: true }}
-            >
-              <div className="card shadow-lg border-0 bg-body rounded h-100">
-                <div className="card-body p-4">
-                  <header className="text-center mb-3 border-bottom pb-3">
-                    <div className="mb-2">
-                      <i className="bi bi-building-fill text-primary" style={{ fontSize: '2rem' }}></i>
-                    </div>
-                    <h2 className="h5 fw-bold text-primary mb-0">Business Login</h2>
-                  </header>
-                  
-                  <form onSubmit={busilogin}>
-                    <div className="mb-3">
-                      <label className="form-label fw-semibold text-secondary small">
-                        <i className="bi bi-envelope-fill me-1"></i>Business Email
-                      </label>
-                      <input
-                        type="email"
-                        placeholder="Enter Your Email"
-                        className="form-control"
-                        required
-                      />
-                    </div>
-                    <div className="mb-3">
-                      <label className="form-label fw-semibold text-secondary small">
-                        <i className="bi bi-lock-fill me-1"></i>Password
-                      </label>
-                      <input
-                        type="password"
-                        placeholder="Enter Your Password"
-                        className="form-control"
-                        required
-                      />
-                    </div>
-                    <button type="submit" className="btn btn-outline-primary w-100 fw-bold shadow-sm">
-                      <i className="bi bi-briefcase-fill me-2"></i>Business Login
-                    </button>
-                  </form>
-                  
-                  <div className="mt-3 text-center">
-                    <a href="#" className="text-decoration-none text-primary small">
-                      <i className="bi bi-question-circle me-1"></i>Forgot password?
-                    </a>
-                  </div>
-                  <div className="mt-2 text-center">
-                    <small className="text-muted">
-                      New To JobsBase?{" "}
-                      <NavLink to="/business-signup" className="text-decoration-none text-primary fw-semibold">
-                        Sign up
-                      </NavLink>
-                    </small>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </main>
-    </>
-  );
-}
-
-export default SignIn;

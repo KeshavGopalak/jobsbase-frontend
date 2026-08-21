@@ -89,7 +89,7 @@ function BusinessNavbar() {
   };
 
   return (
-    <nav style={navbarStyle}>
+    <nav className="app-navbar" style={navbarStyle}>
       <div style={containerStyle}>
         {/* Logo */}
         <NavLink 

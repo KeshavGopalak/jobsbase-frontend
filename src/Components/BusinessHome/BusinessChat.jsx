@@ -1,198 +1,85 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import BusinessNavbar from "../BusinessHome/BusinessNavbar.jsx";
 import "bootstrap/dist/css/bootstrap.min.css";
-
-const conversations = [
-  { id: 1, name: "Job Seeker A" },
-  // { id: 2, name: "Job Seeker B" },
-  // { id: 3, name: "Job Seeker C" },
-];
+import { apiFetch } from "../../api.js";
+import "../../styles/Chat.css";
+import "../../styles/BusinessChat.css";
 
 export default function BusinessChat() {
-  const [selectedConvId, setSelectedConvId] = useState(conversations[0].id);
-  const [messages, setMessages] = useState({
-    1: [
-      { sender: "them", text: "Hi, I am interested in the job you posted." },
-      { sender: "me", text: "Great! Let's schedule an interview." },
-    ],
-    2: [{ sender: "them", text: "Can you tell me more about the benefits?" }],
-    3: [],
-  });
+  const [searchParams] = useSearchParams();
+  const businessId = JSON.parse(localStorage.getItem("id") || "null");
+  const [contacts, setContacts] = useState([]);
+  const [recipientId, setRecipientId] = useState(searchParams.get("u2") || "");
+  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
-  const [isDarkMode, setIsDarkMode] = useState(
-    typeof window !== "undefined" && document.body.classList.contains("dark-mode")
-  );
+  const [status, setStatus] = useState("");
+  const [isDarkMode, setIsDarkMode] = useState(() => document.body.classList.contains("dark-mode"));
   const messagesEndRef = useRef(null);
 
-  // Dark mode observer
   useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setIsDarkMode(document.body.classList.contains("dark-mode"));
-    });
+    const observer = new MutationObserver(() => setIsDarkMode(document.body.classList.contains("dark-mode")));
     observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    // Scroll to bottom when messages change
-    if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
-    }
-  }, [messages, selectedConvId]);
+    if (!businessId) return;
+    const loadContacts = () => apiFetch(`/getcontacts/${businessId}`).then(async (response) => {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not load conversations");
+      setContacts(data.contacts || []);
+      if (!recipientId && data.contacts?.[0]?.contactId) setRecipientId(data.contacts[0].contactId);
+    }).catch((error) => setStatus(error.message));
+    loadContacts();
+    const poll = window.setInterval(loadContacts, 2500);
+    return () => window.clearInterval(poll);
+  }, [businessId, recipientId]);
 
-  function sendMessage(e) {
-    e.preventDefault();
-    if (!input.trim()) return;
+  useEffect(() => {
+    if (!businessId || !recipientId) { setMessages([]); return; }
+    const loadThread = () => apiFetch(`/thread?u1=${encodeURIComponent(businessId)}&u2=${encodeURIComponent(recipientId)}`).then(async (response) => {
+      const data = await response.json();
+      if (response.status === 404) { setMessages([]); return; }
+      if (!response.ok) throw new Error(data.error || "Could not load this conversation");
+      setMessages(data.chat?.chats || []);
+    }).catch((error) => setStatus(error.message));
+    loadThread();
+    const poll = window.setInterval(loadThread, 2500);
+    return () => window.clearInterval(poll);
+  }, [businessId, recipientId]);
 
-    setMessages((prev) => ({
-      ...prev,
-      [selectedConvId]: [...(prev[selectedConvId] || []), { sender: "me", text: input }],
-    }));
-    setInput("");
-  }
+  useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
 
-  return (
-    <>
-      <BusinessNavbar />
-      <main className={`container-fluid py-4 ${isDarkMode ? "dark-mode" : ""}`} style={{ 
-        backgroundColor: isDarkMode ? '#1a1a1a' : '#f8f9fa',
-        minHeight: '100vh'
-      }}>
-        <div className="container" style={{ maxWidth: '1400px' }}>
-          {/* Header */}
-          <div className="text-center mb-4">
-            <div className="card shadow-lg mx-auto p-3 bg-body rounded" style={{ maxWidth: 600 }}>
-              <h1 className="h3 fw-bold mb-2 text-primary">
-                <i className="bi bi-chat-dots-fill me-2"></i>Business Chat
-              </h1>
-              <p className="text-secondary mb-0">Connect with potential candidates</p>
-            </div>
-          </div>
+  const sendMessage = async (event) => {
+    event.preventDefault();
+    if (!input.trim() || !businessId || !recipientId) return;
+    setStatus("");
+    try {
+      const response = await apiFetch("/find-create-contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ u1: businessId, u2: recipientId, user1_type: "business", user2_type: "individual", message: input.trim(), sender: businessId, receiver: recipientId }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Message could not be sent");
+      setMessages(data.chat?.chats || []); setInput("");
+    } catch (error) { setStatus(error.message); }
+  };
 
-          {/* Chat Interface */}
-          <div className="row g-3" style={{ height: 'calc(100vh - 250px)', minHeight: '500px' }}>
-            {/* Conversations Sidebar */}
-            <div className="col-12 col-md-4 col-lg-3">
-              <div className="card shadow-lg border-0 bg-body rounded h-100">
-                <div className="card-header border-bottom">
-                  <h5 className="fw-bold mb-0 text-primary">
-                    <i className="bi bi-people-fill me-2"></i>Conversations
-                  </h5>
-                </div>
-                <div className="card-body p-0">
-                  <div className="list-group list-group-flush">
-                    {conversations.map(({ id, name }) => (
-                      <button
-                        key={id}
-                        className={`list-group-item list-group-item-action border-0 ${
-                          id === selectedConvId ? 'active' : ''
-                        }`}
-                        onClick={() => setSelectedConvId(id)}
-                        style={{
-                          backgroundColor: id === selectedConvId ? '#0d6efd' : 'transparent',
-                          color: id === selectedConvId ? 'white' : (isDarkMode ? '#ffffff' : '#333333')
-                        }}
-                      >
-                        <div className="d-flex align-items-center">
-                          <i className="bi bi-person-circle fs-4 me-3"></i>
-                          <div>
-                            <div className="fw-semibold">{name}</div>
-                            <small className={id === selectedConvId ? 'text-light' : 'text-muted'}>
-                              {messages[id] && messages[id].length > 0 ? 'Active' : 'No messages'}
-                            </small>
-                          </div>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
+  const activeContact = contacts.find((contact) => contact.contactId === recipientId);
 
-            {/* Chat Window */}
-            <div className="col-12 col-md-8 col-lg-9">
-              <div className="card shadow-lg border-0 bg-body rounded h-100 d-flex flex-column">
-                {/* Chat Header */}
-                <div className="card-header border-bottom">
-                  <div className="d-flex align-items-center">
-                    <i className="bi bi-person-circle fs-3 me-3 text-primary"></i>
-                    <div>
-                      <h5 className="fw-bold mb-0">
-                        {conversations.find((c) => c.id === selectedConvId)?.name}
-                      </h5>
-                      <small className="text-muted">
-                        <i className="bi bi-circle-fill text-success me-1" style={{ fontSize: '0.5rem' }}></i>
-                        Online
-                      </small>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Messages Area */}
-                <div className="card-body flex-grow-1 d-flex flex-column p-0">
-                  <div className="flex-grow-1 p-3" style={{ 
-                    overflowY: 'auto',
-                    maxHeight: 'calc(100vh - 400px)'
-                  }}>
-                    {(messages[selectedConvId] || []).length === 0 ? (
-                      <div className="text-center text-muted py-5">
-                        <i className="bi bi-chat-text fs-1 mb-3 d-block"></i>
-                        <p>No messages yet. Start the conversation!</p>
-                      </div>
-                    ) : (
-                      (messages[selectedConvId] || []).map((msg, i) => (
-                        <div
-                          key={i}
-                          className={`d-flex mb-3 ${msg.sender === "me" ? "justify-content-end" : "justify-content-start"}`}
-                        >
-                          <div
-                            className={`px-3 py-2 rounded-3 shadow-sm ${
-                              msg.sender === "me"
-                                ? "bg-primary text-white"
-                                : isDarkMode ? "bg-secondary text-white" : "bg-light text-dark"
-                            }`}
-                            style={{ maxWidth: '70%' }}
-                          >
-                            <div className="fw-medium">{msg.text}</div>
-                            <small className={msg.sender === "me" ? "text-light" : "text-muted"}>
-                              {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                            </small>
-                          </div>
-                        </div>
-                      ))
-                    )}
-                    <div ref={messagesEndRef} />
-                  </div>
-
-                  {/* Message Input */}
-                  <div className="border-top p-3">
-                    <form onSubmit={sendMessage}>
-                      <div className="input-group">
-                        <input
-                          type="text"
-                          className="form-control form-control-lg"
-                          placeholder="Type your message..."
-                          value={input}
-                          onChange={(e) => setInput(e.target.value)}
-                          style={{ borderRadius: '25px 0 0 25px' }}
-                        />
-                        <button 
-                          type="submit" 
-                          className="btn btn-warning px-4 fw-bold shadow-sm"
-                          style={{ borderRadius: '0 25px 25px 0' }}
-                          disabled={!input.trim()}
-                        >
-                          <i className="bi bi-send-fill me-1"></i>Send
-                        </button>
-                      </div>
-                    </form>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+  return <>
+    <BusinessNavbar />
+    <main className={`business-chat-page ${isDarkMode ? "dark-mode" : ""}`}>
+      <div className="business-chat-inner">
+        <header className="business-chat-heading"><div><span className="chat-kicker">Candidate conversations</span><h1>Business inbox</h1><p>Respond to job hunters and keep every conversation in one place.</p></div><span className="chat-count">{contacts.length} {contacts.length === 1 ? "conversation" : "conversations"}</span></header>
+        {status && <div className="alert alert-danger" role="alert">{status}</div>}
+        <div className="business-chat-layout">
+          <aside className="chat-contacts"><div className="chat-contacts-heading"><strong>Inbox</strong><span>{contacts.length}</span></div>{contacts.length === 0 ? <p className="empty-chat">No conversations yet. Applicants will appear here after they message you.</p> : contacts.map((contact) => <button key={contact.contactId} className={`chat-contact ${recipientId === contact.contactId ? "active" : ""}`} onClick={() => { setRecipientId(contact.contactId); setStatus(""); }}><span className="contact-avatar">{contact.contactName?.[0] || "A"}</span><span className="contact-copy"><strong>{contact.contactName}</strong><small>{contact.lastMessage?.message || "New conversation"}</small></span></button>)}</aside>
+          <section className="business-chat-window">
+            <header className="business-chat-window-header"><div className="contact-avatar large">{activeContact?.contactName?.[0] || "A"}</div><div><h2>{activeContact?.contactName || (recipientId ? "Applicant" : "Select a conversation")}</h2><small>{activeContact?.contactEmail || "Choose an applicant from your inbox"}</small></div></header>
+            <div className="business-chat-messages">{!recipientId ? <div className="empty-chat centered">Select a conversation to start messaging.</div> : messages.length === 0 ? <div className="empty-chat centered">No messages yet. Send the first reply.</div> : messages.map((message) => <div key={message.id} className={`chat-message-row ${String(message.source) === String(businessId) ? "mine" : "theirs"}`}><div className={`message-bubble ${String(message.source) === String(businessId) ? "mine" : "theirs"}`}><div>{message.message}</div><small>{new Date(message.timestamps).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</small></div></div>)}<div ref={messagesEndRef} /></div>
+            <form className="business-chat-composer" onSubmit={sendMessage}><input value={input} onChange={(event) => setInput(event.target.value)} placeholder={recipientId ? "Write a reply..." : "Select a conversation first"} disabled={!recipientId} /><button type="submit" disabled={!input.trim() || !recipientId}>Send</button></form>
+          </section>
         </div>
-      </main>
-    </>
-  );
+      </div>
+    </main>
+  </>;
 }

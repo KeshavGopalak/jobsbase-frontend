@@ -5,6 +5,7 @@ import "../../styles/profile.css";
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 function Profile() {
+  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
   const [firstname, setfirstname] = useState("");
   const [lastname, setlastname] = useState("");
   const [email, setemail] = useState("");
@@ -33,13 +34,14 @@ function Profile() {
       try {
         const userData = JSON.parse(localStorage.getItem("user"));
         
-        if (!userData || !userData._id) {
+        const userId = JSON.parse(localStorage.getItem("id") || "null");
+        if (!userData || !userId) {
           setError("User not found. Please login again.");
           setLoading(false);
           return;
         }
 
-        const response = await fetch(`https://jobsbase-backend.onrender.com/getuserprofile?userId=${userData._id}`, {
+        const response = await fetch(`${API_URL}/getuserprofile?userId=${userId}`, {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json'
@@ -103,21 +105,22 @@ function Profile() {
       }
 
       const userData = JSON.parse(localStorage.getItem("user"));
-      if (!userData || !userData._id) {
+      const userId = JSON.parse(localStorage.getItem("id") || "null");
+      if (!userData || !userId) {
         setError("User not found. Please login again.");
         setSaving(false);
         return;
       }
 
       const payload = {
-        userId: userData._id,
+        userId,
         firstname: firstname,
         lastname: lastname,
         email: email,
         image: imageBase64,
       };
 
-      const response = await fetch("https://jobsbase-backend.onrender.com/userprofile", {
+      const response = await fetch(`${API_URL}/userprofile`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -181,7 +184,7 @@ function Profile() {
                       <img
                         src={image || "https://i.imgur.com/6VBx3io.png"}
                         alt="Profile"
-                        className="rounded-circle border border-4 border-primary shadow-lg"
+                        className="rounded-circle border-4 border-primary shadow-lg"
                         style={{ width: '150px', height: '150px', objectFit: 'cover' }}
                       />
                       <label 

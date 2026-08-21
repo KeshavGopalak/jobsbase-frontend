@@ -16,6 +16,8 @@ const Logout = () => {
     localStorage.removeItem("savedJobIds");
     localStorage.removeItem("savedJobs");
     localStorage.removeItem("user");  
+    localStorage.removeItem("id");
+    localStorage.removeItem("authToken");
 
 
     

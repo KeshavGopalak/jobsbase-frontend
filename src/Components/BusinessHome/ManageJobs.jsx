@@ -3,8 +3,10 @@ import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
 import BusinessNavbar from "./BusinessNavbar";
 import 'bootstrap/dist/css/bootstrap.min.css';
+import { apiFetch } from "../../api.js";
 
 function ManageJobs() {
+  const businessId = JSON.parse(localStorage.getItem("id") || "null");
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -24,7 +26,8 @@ function ManageJobs() {
   useEffect(() => {
     const fetchJobs = async () => {
       try {
-        const response = await fetch(`https://jobsbase-backend.onrender.com/jobs/`);
+        if (!businessId) throw new Error("Business account not found. Please sign in again.");
+        const response = await apiFetch(`/jobs?businessId=${encodeURIComponent(businessId)}`);
         if (!response.ok) throw new Error("Jobs not found");
         const data = await response.json();
         setJobs(data);
@@ -35,7 +38,7 @@ function ManageJobs() {
       }
     };
     fetchJobs();
-  }, []);
+  }, [businessId]);
 
   return (
     <>
@@ -73,7 +76,7 @@ function ManageJobs() {
         {!loading && jobs.length > 0 && (
           <div className="row g-4">
             {jobs.map((job, index) => (
-              <div key={job.id} className="col-lg-6">
+              <div key={job._id} className="col-lg-6">
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
