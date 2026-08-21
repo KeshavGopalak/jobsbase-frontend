@@ -3,9 +3,9 @@ import { motion } from "framer-motion";
 import "../../styles/Report.css";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import Navb from "./HomeNav";
+import { API_URL } from "../../api.js";
 
 function Report() {
-  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
   const [formData, setFormData] = useState({
     activityType: "",
     description: "",

@@ -3,9 +3,9 @@ import { motion } from "framer-motion";
 import Navb from "./HomeNav";
 import "../../styles/profile.css";
 import 'bootstrap/dist/css/bootstrap.min.css';
+import { API_URL } from "../../api.js";
 
 function Profile() {
-  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
   const [firstname, setfirstname] = useState("");
   const [lastname, setlastname] = useState("");
   const [email, setemail] = useState("");

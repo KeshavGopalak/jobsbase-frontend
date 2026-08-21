@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import Navb from "./HomeNav";
 import "../../styles/Chat.css";
 import 'bootstrap/dist/css/bootstrap.min.css';
-import { apiFetch } from "../../api.js";
+import { API_URL, apiFetch } from "../../api.js";
 
 const Chat = () => {
   const [businesses, setBusinesses] = useState([]);
@@ -31,7 +31,7 @@ const Chat = () => {
   useEffect(() => {
     if (!userId) return;
     Promise.all([
-      fetch(`${import.meta.env.VITE_API_URL || "http://localhost:9000"}/businesses`).then((response) => response.json()),
+      fetch(`${API_URL}/businesses`).then((response) => response.json()),
       apiFetch(`/getcontacts/${userId}`).then((response) => response.json())
     ]).then(([businessData, contactData]) => {
       setBusinesses(Array.isArray(businessData) ? businessData : []);

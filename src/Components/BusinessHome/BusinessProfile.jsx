@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import BusinessNavbar from "../BusinessHome/BusinessNavbar.jsx";
 import "bootstrap/dist/css/bootstrap.min.css";
+import { API_URL } from "../../api.js";
 
 function BusinessProfile() {
-  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
   const [profile, setProfile] = useState({
     companyName: "",
     email: "",

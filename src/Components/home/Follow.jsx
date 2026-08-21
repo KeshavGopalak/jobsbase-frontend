@@ -3,8 +3,7 @@ import { motion } from "framer-motion";
 import "../../styles/Follow.css";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import Navb from "./HomeNav";
-
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
+import { API_URL } from "../../api.js";
 
 const sampleBusinesses = [
   { 

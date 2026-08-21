@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import Navb from "./HomeNav";
-
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
+import { API_URL } from "../../api.js";
 
 export default function Content() {
   const [items, setItems] = useState([]);

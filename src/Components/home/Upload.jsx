@@ -3,9 +3,9 @@ import { motion } from "framer-motion";
 import "../../styles/Upload.css";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import Navb from "./HomeNav";
+import { API_URL } from "../../api.js";
 
 function Upload() {
-  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [file, setFile] = useState(null);

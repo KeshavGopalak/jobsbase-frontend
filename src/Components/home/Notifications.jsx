@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import Navb from "./HomeNav";
 import "../../styles/notifications.css";
 import 'bootstrap/dist/css/bootstrap.min.css';
+import { API_URL } from "../../api.js";
 
 const notificationsData = [
   { 
@@ -44,7 +45,6 @@ const notificationsData = [
 ];
 
 function Notifications() {
-  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
   const userId = JSON.parse(localStorage.getItem("id") || "null");
   const [notifications, setNotifications] = useState([]);
   const [isDarkMode, setIsDarkMode] = useState(
