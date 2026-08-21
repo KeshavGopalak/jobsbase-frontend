@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Building2, MessageCircle, Search, Send } from "lucide-react";
 import Navb from "./HomeNav";
 import { API_URL, apiFetch } from "../../api.js";
-import "../../styles/BusinessChat.css";
+import "../../styles/businesschat.css";
 
 export default function Chat() {
   const userId = JSON.parse(localStorage.getItem("id") || "null");
