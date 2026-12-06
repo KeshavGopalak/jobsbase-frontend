@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { Camera, Check, Mail, Save, UserRound } from "lucide-react";
 import Navb from "./HomeNav";
-import "../../styles/profile.css";
-import 'bootstrap/dist/css/bootstrap.min.css';
+import "../../styles/ProfileWorkspace.css";
 import { API_URL } from "../../api.js";
 
 function Profile() {
@@ -27,8 +26,6 @@ function Profile() {
     return () => observer.disconnect();
   }, []);
 
-  const userData = localStorage.getItem("user") ? JSON.parse(localStorage.getItem("user")) : null;
-  
   useEffect(() => {
     const fetchUserData = async () => {
       try {
@@ -40,6 +37,13 @@ function Profile() {
           setLoading(false);
           return;
         }
+        setfirstname(userData.firstname || "");
+        setlastname(userData.lastname || "");
+        const storedEmail = sessionStorage.getItem("email");
+        let sessionEmail = storedEmail || "";
+        try { sessionEmail = JSON.parse(storedEmail) || sessionEmail; } catch { sessionEmail = storedEmail || ""; }
+        setemail(userData.email || sessionEmail);
+        if (userData.image) setImage(userData.image);
 
         const response = await fetch(`${API_URL}/getuserprofile?userId=${userId}`, {
           method: 'GET',
@@ -60,7 +64,7 @@ function Profile() {
         } else {
           setError("Failed to fetch user data");
         }
-      } catch (error) {
+      } catch {
         setError("Error loading profile data");
       } finally {
         setLoading(false);
@@ -147,144 +151,89 @@ function Profile() {
   return (
     <>
       <Navb />
-      <main className={`container py-5 ${isDarkMode ? "dark-mode" : ""}`}>
-        <motion.header 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-5"
-        >
-          <h1 className="display-5 fw-bold text-primary mb-3">Edit Your Profile</h1>
-          <p className="lead text-secondary">Keep your information up to date</p>
-        </motion.header>
+      <main className={`profile-workspace ${isDarkMode ? "dark-mode" : ""}`}>
+        <header className="profile-heading">
+          <span className="profile-kicker"><UserRound size={15} /> Your account</span>
+          <h1>Profile settings</h1>
+          <p>Keep your professional details current and easy to recognize.</p>
+        </header>
 
         {loading && (
-          <div className="d-flex justify-content-center align-items-center" style={{minHeight: '40vh'}}>
-            <div className="spinner-border text-primary me-3" role="status"></div>
-            <span className="fs-4">Loading profile...</span>
+          <div className="profile-state" role="status">
+            <span className="profile-spinner" />Loading profile...
           </div>
         )}
 
         {!loading && (
-          <div className="row justify-content-center">
-            <div className="col-lg-8">
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-                className="card shadow-lg bg-body rounded"
-              >
-                <div className="card-body p-5">
-                  {/* Profile Image Section */}
-                  <div className="text-center mb-5">
-                    <motion.div
-                      whileHover={{ scale: 1.05 }}
-                      className="position-relative d-inline-block"
-                    >
-                      <img
-                        src={image || "https://i.imgur.com/6VBx3io.png"}
-                        alt="Profile"
-                        className="rounded-circle border-4 border-primary shadow-lg"
-                        style={{ width: '150px', height: '150px', objectFit: 'cover' }}
-                      />
-                      <label 
-                        htmlFor="imageUpload" 
-                        className="position-absolute bottom-0 end-0 btn btn-primary rounded-circle p-2"
-                        style={{ cursor: 'pointer' }}
-                      >
-                        <i className="bi bi-camera-fill"></i>
+          <section className="profile-editor">
+            <aside className="profile-identity">
+              <div className="profile-avatar-wrap">
+                <div className="profile-avatar-frame">
+                      {image ? <img src={image} alt="Profile" className="profile-avatar" onError={() => setImage(null)} /> : <span className="profile-avatar-fallback" aria-label="Profile initials">{`${firstname[0] || ""}${lastname[0] || ""}`.toUpperCase() || "U"}</span>}
+                      <label htmlFor="imageUpload" className="profile-avatar-edit" aria-label="Change profile photo" title="Change profile photo">
+                        <Camera size={17} />
                       </label>
-                    </motion.div>
-                    <input
-                      id="imageUpload"
-                      type="file"
-                      accept="image/*"
-                      onChange={handleImageChange}
-                      className="d-none"
-                    />
-                    <p className="text-muted mt-2 small">Click the camera icon to change your photo</p>
-                  </div>
+                </div>
+                <input id="imageUpload" type="file" accept="image/*" onChange={handleImageChange} className="profile-file-input" />
+              </div>
+              <h2>{[firstname, lastname].filter(Boolean).join(" ") || "Your name"}</h2>
+              <p>{email || "Add an email address"}</p>
+              <span className="profile-status"><Check size={14} /> Profile details</span>
+            </aside>
 
-                  {/* Form Section */}
-                  <form onSubmit={userProfile}>
-                    <div className="row g-4">
-                      <div className="col-md-6">
-                        <label className="form-label fw-semibold">
-                          <i className="bi bi-person-fill me-2 text-primary"></i>First Name
-                        </label>
+            <div className="profile-form-panel">
+              <header className="profile-form-heading"><div><span>Personal information</span><h2>Update your details</h2></div><p>Fields marked with * are required.</p></header>
+              <form onSubmit={userProfile}>
+                <div className="profile-fields">
+                  <div className="profile-field">
+                    <label htmlFor="firstname">First name <span>*</span></label>
                         <input
+                          id="firstname"
                           type="text"
-                          className="form-control form-control-lg"
+                          className="form-control"
                           value={firstname}
                           onChange={(e) => setfirstname(e.target.value)}
-                          placeholder="Enter your first name"
+                          placeholder="First name"
+                          autoComplete="given-name"
                         />
-                      </div>
-                      
-                      <div className="col-md-6">
-                        <label className="form-label fw-semibold">
-                          <i className="bi bi-person-fill me-2 text-primary"></i>Last Name
-                        </label>
+                  </div>
+                  <div className="profile-field">
+                    <label htmlFor="lastname">Last name <span>*</span></label>
                         <input
+                          id="lastname"
                           type="text"
-                          className="form-control form-control-lg"
+                          className="form-control"
                           value={lastname}
                           onChange={(e) => setlastname(e.target.value)}
-                          placeholder="Enter your last name"
+                          placeholder="Last name"
+                          autoComplete="family-name"
                         />
-                      </div>
-                      
-                      <div className="col-12">
-                        <label className="form-label fw-semibold">
-                          <i className="bi bi-envelope-fill me-2 text-primary"></i>Email Address
-                        </label>
+                  </div>
+                  <div className="profile-field profile-field-wide">
+                    <label htmlFor="email">Email address <span>*</span></label>
                         <input
+                          id="email"
                           type="email"
-                          className="form-control form-control-lg"
+                          className="form-control"
                           value={email}
                           onChange={(e) => setemail(e.target.value)}
-                          placeholder="Enter your email address"
+                          placeholder="name@example.com"
+                          autoComplete="email"
                         />
-                      </div>
-                    </div>
-
-                    {error && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="alert alert-danger mt-4"
-                      >
-                        <i className="bi bi-exclamation-triangle-fill me-2"></i>
-                        {error}
-                      </motion.div>
-                    )}
-
-                    <div className="d-grid gap-2 mt-5">
-                      <motion.button
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        type="submit"
-                        className="btn btn-warning btn-lg fw-bold shadow-sm"
-                        disabled={saving}
-                      >
-                        {saving ? (
-                          <>
-                            <span className="spinner-border spinner-border-sm me-2" role="status"></span>
-                            Saving Changes...
-                          </>
-                        ) : (
-                          <>
-                            <i className="bi bi-check-circle-fill me-2"></i>
-                            Save Changes
-                          </>
-                        )}
-                      </motion.button>
-                    </div>
-                  </form>
+                  </div>
                 </div>
-              </motion.div>
+
+                {error && <div className="profile-error" role="alert">{error}</div>}
+
+                <footer className="profile-form-footer">
+                  <span><Mail size={15} /> Your email is used for account communication.</span>
+                  <button type="submit" className="profile-save-button" disabled={saving}>
+                    <Save size={16} />{saving ? "Saving..." : "Save changes"}
+                  </button>
+                </footer>
+              </form>
             </div>
-          </div>
+          </section>
         )}
       </main>
     </>

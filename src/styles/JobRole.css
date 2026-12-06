@@ -1,0 +1,43 @@
+.job-role-workspace { min-height: calc(100vh - 70px); padding: 38px 24px 70px; background: radial-gradient(circle at 88% 0, #e6f4f5 0, transparent 30rem), #f3f7f9; color: #102a43; }
+.job-role-inner { width: min(1160px, 100%); margin: 0 auto; }
+.job-role-back { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 20px; color: #087f8c; text-decoration: none; font-size: .88rem; font-weight: 700; }
+.job-role-back:hover { color: #05616b; }
+.job-role-layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; align-items: start; gap: 22px; }
+.job-role-main, .job-role-sidebar { border: 1px solid #d9e2ec; border-radius: 8px; background: #fff; box-shadow: 0 12px 28px rgba(16, 42, 67, .06); }
+.job-role-main { min-width: 0; padding: 36px 40px; }
+.job-role-header { padding-bottom: 27px; border-bottom: 1px solid #e6edf2; }
+.job-role-kicker, .job-role-meta span { display: inline-flex; align-items: center; gap: 8px; }
+.job-role-kicker { color: #087f8c; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.job-role-header h1 { margin: 14px 0 7px; color: #102a43; font-size: 2.45rem; line-height: 1.12; overflow-wrap: anywhere; }
+.job-role-company { margin: 0; color: #486581; font-size: 1.05rem; font-weight: 700; }
+.job-role-meta { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 21px; color: #627d98; font-size: .86rem; }
+.job-role-meta span svg { flex: 0 0 auto; color: #087f8c; }
+.job-role-section { padding-top: 26px; }
+.job-role-section h2, .job-role-sidebar h2 { margin: 0 0 12px; color: #102a43; font-size: 1.2rem; }
+.job-role-section p { margin: 0; color: #486581; line-height: 1.75; white-space: pre-line; overflow-wrap: anywhere; }
+.job-role-skills { display: flex; flex-wrap: wrap; gap: 9px; }
+.job-role-skills span { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid #c5e7e8; border-radius: 5px; background: #eff9f8; color: #087f8c; font-size: .82rem; font-weight: 700; }
+.job-role-section p.job-role-muted { color: #829ab1; }
+.job-role-sidebar { position: sticky; top: 94px; padding: 25px 22px; }
+.job-role-sidebar-label { color: #087f8c; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.job-role-sidebar h2 { margin-top: 10px; font-size: 1.45rem; line-height: 1.25; }
+.job-role-sidebar p { margin: 0 0 20px; color: #627d98; font-size: .9rem; line-height: 1.55; }
+.job-role-apply, .job-role-secondary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; border-radius: 6px; font: inherit; font-size: .88rem; font-weight: 700; text-decoration: none; cursor: pointer; }
+.job-role-apply { border: 1px solid #087f8c; background: #087f8c; color: #fff; }
+.job-role-apply:hover { border-color: #05616b; background: #05616b; color: #fff; }
+.job-role-secondary { margin-top: 9px; border: 1px solid #d9e2ec; background: #fff; color: #486581; }
+.job-role-secondary:hover { border-color: #087f8c; color: #087f8c; }
+.job-role-state { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 300px; color: #486581; }
+.job-role-spinner { width: 20px; height: 20px; border: 2px solid #c5e7e8; border-top-color: #087f8c; border-radius: 50%; animation: job-role-spin .8s linear infinite; }
+.job-role-error { flex-direction: column; gap: 8px; padding: 28px; border: 1px solid #f1c2c8; border-radius: 8px; background: #fff; text-align: center; }
+.job-role-error h1, .job-role-error p { margin: 0; }
+.job-role-error a { color: #087f8c; font-weight: 700; }
+@keyframes job-role-spin { to { transform: rotate(360deg); } }
+body.dark-mode .job-role-workspace { background: radial-gradient(circle at 88% 0, #234e70 0, transparent 30rem), #102a43; color: #e6eef4; }
+body.dark-mode .job-role-main, body.dark-mode .job-role-sidebar, body.dark-mode .job-role-error { border-color: #486581; background: #163b59; }
+body.dark-mode .job-role-header h1, body.dark-mode .job-role-section h2, body.dark-mode .job-role-sidebar h2 { color: #e6eef4; }
+body.dark-mode .job-role-company, body.dark-mode .job-role-section p, body.dark-mode .job-role-sidebar p, body.dark-mode .job-role-state { color: #bcccdc; }
+body.dark-mode .job-role-header { border-color: #486581; }
+body.dark-mode .job-role-skills span { border-color: #357c80; background: #1d535c; color: #b3ecf0; }
+body.dark-mode .job-role-secondary { border-color: #486581; background: #163b59; color: #e6eef4; }
+@media (max-width: 760px) { .job-role-workspace { padding: 27px 14px 50px; }.job-role-layout { grid-template-columns: 1fr; }.job-role-main { padding: 26px 21px; }.job-role-header h1 { font-size: 2rem; }.job-role-sidebar { position: static; }.job-role-meta { gap: 9px 14px; } }

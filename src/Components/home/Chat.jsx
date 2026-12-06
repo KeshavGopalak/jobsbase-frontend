@@ -3,6 +3,7 @@ import { Building2, MessageCircle, Search, Send } from "lucide-react";
 import Navb from "./HomeNav";
 import { API_URL, apiFetch } from "../../api.js";
 import "../../styles/businesschat.css";
+import "../../styles/ChatLayout.css";
 
 export default function Chat() {
   const userId = JSON.parse(localStorage.getItem("id") || "null");
@@ -18,22 +19,49 @@ export default function Chat() {
   const bottomRef = useRef(null);
   const messagesRef = useRef(null);
   const shouldStickToBottom = useRef(true);
+  const threadRequestRef = useRef(0);
 
-  const loadContacts = async () => {
-    if (!userId) return;
-    try {
-      const [businessResponse, contactResponse] = await Promise.all([fetch(`${API_URL}/businesses`), apiFetch(`/getcontacts/${userId}`)]);
-      const businessData = await businessResponse.json();
-      const contactData = await contactResponse.json();
-      setBusinesses(Array.isArray(businessData) ? businessData : []);
-      setContacts(contactData.contacts || []);
-      if (!recipientId && contactData.contacts?.[0]?.contactId) setRecipientId(contactData.contacts[0].contactId);
-    } catch (error) { setStatus(error.message || "Could not load conversations"); }
-    finally { setLoading(false); }
-  };
-
-  useEffect(() => { loadContacts(); const poll = window.setInterval(loadContacts, 3000); return () => window.clearInterval(poll); }, [userId]);
-  useEffect(() => { if (!userId || !recipientId) { setMessages([]); return; } const loadThread = () => apiFetch(`/thread?u1=${userId}&u2=${recipientId}`).then((response) => response.json()).then((data) => setMessages(data.chat?.chats || [])).catch(() => setStatus("Could not load this conversation")); loadThread(); const poll = window.setInterval(loadThread, 2500); return () => window.clearInterval(poll); }, [userId, recipientId]);
+  useEffect(() => {
+    let active = true;
+    const loadContacts = async () => {
+      if (!userId) return;
+      try {
+        const [businessResponse, contactResponse] = await Promise.all([fetch(`${API_URL}/businesses`), apiFetch(`/getcontacts/${userId}`)]);
+        const businessData = await businessResponse.json();
+        const contactData = await contactResponse.json();
+        if (!active) return;
+        setBusinesses(Array.isArray(businessData) ? businessData : []);
+        setContacts(contactData.contacts || []);
+        setRecipientId((currentRecipientId) => currentRecipientId || contactData.contacts?.[0]?.contactId || "");
+      } catch (error) { if (active) setStatus(error.message || "Could not load conversations"); }
+      finally { if (active) setLoading(false); }
+    };
+    loadContacts();
+    const poll = window.setInterval(loadContacts, 3000);
+    return () => { active = false; window.clearInterval(poll); };
+  }, [userId]);
+  useEffect(() => {
+    if (!userId || !recipientId) { setMessages([]); return; }
+    let active = true;
+    const loadThread = async () => {
+      const requestId = ++threadRequestRef.current;
+      try {
+        const response = await apiFetch(`/thread?u1=${encodeURIComponent(userId)}&u2=${encodeURIComponent(recipientId)}`);
+        const data = await response.json();
+        if (response.status === 404) {
+          if (active && requestId === threadRequestRef.current) setMessages([]);
+          return;
+        }
+        if (!response.ok) throw new Error(data.error || "Could not load this conversation");
+        if (active && requestId === threadRequestRef.current) setMessages(data.chat?.chats || []);
+      } catch {
+        if (active) setStatus("Could not load this conversation");
+      }
+    };
+    loadThread();
+    const poll = window.setInterval(loadThread, 2500);
+    return () => { active = false; window.clearInterval(poll); };
+  }, [userId, recipientId]);
   useEffect(() => { if (shouldStickToBottom.current) bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
   const handleMessagesScroll = () => { const element = messagesRef.current; if (!element) return; shouldStickToBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight < 100; };
 
@@ -42,10 +70,12 @@ export default function Chat() {
     if (!input.trim() || !recipientId || sending) return;
     setSending(true); setStatus("");
     shouldStickToBottom.current = true;
+    threadRequestRef.current += 1;
     try {
       const response = await apiFetch("/find-create-contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ u1: userId, u2: recipientId, user1_type: "individual", user2_type: "business", message: input.trim(), sender: userId, receiver: recipientId }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Message could not be sent");
+      threadRequestRef.current += 1;
       setMessages(data.chat?.chats || []); setInput("");
     } catch (error) { setStatus(error.message); }
     finally { setSending(false); }

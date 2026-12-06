@@ -1,0 +1,11 @@
+.business-chat-page .business-chat-layout { min-height: 0; height: min(680px, calc(100dvh - 220px)); }
+.business-chat-page .business-chat-window { min-width: 0; min-height: 0; }
+.business-chat-page .business-chat-messages { min-width: 0; }
+.business-chat-page .chat-message-row { display: flex; width: 100%; align-self: stretch; }
+.business-chat-page .chat-message-row.mine { justify-content: flex-end; }
+.business-chat-page .chat-message-row.theirs { justify-content: flex-start; }
+.business-chat-page .message-bubble { min-width: 0; max-width: min(78%, 42rem); overflow-wrap: anywhere; }
+.business-chat-page .message-bubble.mine { margin-left: auto; }
+.business-chat-page .message-bubble.theirs { margin-right: auto; }
+@media (max-width: 760px) { .business-chat-page { padding: 25px 14px 42px; }.business-chat-page .business-chat-heading { align-items: flex-start; flex-direction: column; }.business-chat-page .business-chat-layout { height: auto; min-height: 0; grid-template-columns: 1fr; }.business-chat-page .chat-contacts { max-height: 210px; overflow-y: auto; border-right: 0; border-bottom: 1px solid #d9e2ec; }.business-chat-page .business-chat-window { min-height: 55vh; }.business-chat-page .business-chat-messages { min-height: 260px; padding: 16px; } }
+@media (max-height: 650px) and (min-width: 761px) { .business-chat-page .business-chat-layout { height: calc(100dvh - 190px); min-height: 370px; } }

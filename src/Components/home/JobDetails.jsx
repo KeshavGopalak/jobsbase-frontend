@@ -1,9 +1,9 @@
-import { motion } from "framer-motion";
 import { NavLink, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { ArrowLeft, BookmarkPlus, BriefcaseBusiness, Check, Clock3, MapPin, Share2, Wallet } from "lucide-react";
 import Navb from "./HomeNav";
-import "../../styles/JobDetails.css";
-import 'bootstrap/dist/css/bootstrap.min.css';
+import { API_URL } from "../../api.js";
+import "../../styles/JobRole.css";
 
 function JobDetails() {
   const { id } = useParams();
@@ -27,7 +27,7 @@ function JobDetails() {
   useEffect(() => {
     const fetchJobDetails = async () => {
       try {
-        const response = await fetch(`https://jobsbase-backend.onrender.com/jobs/${id}`);
+        const response = await fetch(`${API_URL}/jobs/${id}`);
         if (!response.ok) throw new Error("Job not found");
         const data = await response.json();
         setJob(data);
@@ -55,66 +55,38 @@ function JobDetails() {
   return (
     <>
       <Navb />
-      <main className={`container py-5 job-details-container ${isDarkMode ? "dark-mode" : ""}`}>
-        {loading && <div className="d-flex justify-content-center align-items-center" style={{minHeight: '40vh'}}><div className="spinner-border text-primary me-3" role="status"></div><span className="fs-4">Loading...</span></div>}
-
-        {error && <div className="alert alert-danger text-center">{error}</div>}
-
-        {!loading && !error && job && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="card shadow-lg mx-auto p-4 mb-5 bg-body rounded job-details-card"
-            style={{ maxWidth: 600 }}
-          >
-            <header className="mb-4 border-bottom pb-3">
-              <h1 className="h3 fw-bold mb-1 text-primary">{job.title}</h1>
-              
-              <p className="location mb-1"><i className="bi bi-geo-alt-fill me-2"></i>{job.location}</p>
-              {job.salary && <p className="salary fw-semibold text-success mb-0">${job.salary}</p>}
-            </header>
-
-            <section className="mb-4">
-              <h3 className="h6 text-uppercase text-muted mb-2">Description</h3>
-              <p className="job-description mb-0">{job.description}</p>
-            </section>
-
-            <section className="mb-4">
-              <h3 className="h6 text-uppercase text-muted mb-2">Required Skills</h3>
-              {job.skills ? (
-                <div className="d-flex flex-wrap gap-2">
-                  {job.skills.split(",").map((skill, idx) => (
-                    <span key={idx} className="badge bg-info text-dark px-3 py-2 fs-6">
-                      {skill.trim()}
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-muted">No skills listed</p>
-              )}
-            </section>
-
-            <div className="d-flex flex-wrap gap-3 justify-content-center mt-4 action-buttons">
-              <NavLink to={`/apply/${id}`} className="btn btn-warning px-4 fw-bold shadow-sm">
-                <i className="bi bi-lightning-charge-fill me-2"></i>Apply Now
-              </NavLink>
-              <button
-                className="btn btn-outline-primary px-4 fw-bold shadow-sm"
-                onClick={() => {
-                  navigator.clipboard.writeText(window.location.href);
-                  alert("Job link copied to clipboard!");
-                }}
-                type="button"
-              >
-                <i className="bi bi-share-fill me-2"></i>Share Job
-              </button>
-              <button onClick={saveJobs} className="btn btn-outline-success px-4 fw-bold shadow-sm" type="button">
-                <i className="bi bi-bookmark-plus-fill me-2"></i>Save Job
-              </button>
-            </div>
-          </motion.div>
-        )}
+      <main className={`job-role-workspace ${isDarkMode ? "dark-mode" : ""}`}>
+        <div className="job-role-inner">
+          <NavLink to="/jobs" className="job-role-back"><ArrowLeft size={16} /> Back to jobs</NavLink>
+          {loading && <div className="job-role-state" role="status"><span className="job-role-spinner" />Loading role details...</div>}
+          {error && <div className="job-role-state job-role-error"><h1>Role unavailable</h1><p>{error}</p><NavLink to="/jobs">Return to Find Jobs</NavLink></div>}
+          {!loading && !error && job && (
+            <article className="job-role-layout">
+              <section className="job-role-main">
+                <header className="job-role-header">
+                  <span className="job-role-kicker"><BriefcaseBusiness size={15} /> Open position</span>
+                  <h1>{job.title}</h1>
+                  <p className="job-role-company">{job.name || job.companyName || "Hiring company"}</p>
+                  <div className="job-role-meta">
+                    {job.location && <span><MapPin size={16} />{job.location}</span>}
+                    {job.salary && <span><Wallet size={16} />{job.salary}</span>}
+                    {job.createdAt && <span><Clock3 size={16} />Posted {new Date(job.createdAt).toLocaleDateString()}</span>}
+                  </div>
+                </header>
+                <section className="job-role-section"><h2>About the role</h2><p>{job.description || "No description has been provided for this role yet."}</p></section>
+                <section className="job-role-section"><h2>Skills and experience</h2>{job.skills ? <div className="job-role-skills">{String(job.skills).split(",").map((skill) => skill.trim()).filter(Boolean).map((skill) => <span key={skill}><Check size={14} />{skill}</span>)}</div> : <p className="job-role-muted">No specific skills listed.</p>}</section>
+              </section>
+              <aside className="job-role-sidebar">
+                <span className="job-role-sidebar-label">Interested?</span>
+                <h2>Make your next move.</h2>
+                <p>Apply for this role or save it to come back later.</p>
+                <NavLink to={`/apply/${id}`} className="job-role-apply">Apply for this role</NavLink>
+                <button className="job-role-secondary" onClick={saveJobs} type="button"><BookmarkPlus size={16} />Save role</button>
+                <button className="job-role-secondary" onClick={() => navigator.clipboard.writeText(window.location.href)} type="button"><Share2 size={16} />Copy role link</button>
+              </aside>
+            </article>
+          )}
+        </div>
       </main>
     </>
   );

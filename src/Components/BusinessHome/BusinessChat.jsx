@@ -5,6 +5,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import { apiFetch } from "../../api.js";
 import "../../styles/Chat.css";
 import "../../styles/businesschat.css";
+import "../../styles/ChatLayout.css";
 
 export default function BusinessChat() {
   const [searchParams] = useSearchParams();
@@ -13,11 +14,13 @@ export default function BusinessChat() {
   const [recipientId, setRecipientId] = useState(searchParams.get("u2") || "");
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
+  const [sending, setSending] = useState(false);
   const [status, setStatus] = useState("");
   const [isDarkMode, setIsDarkMode] = useState(() => document.body.classList.contains("dark-mode"));
   const messagesEndRef = useRef(null);
   const messagesRef = useRef(null);
   const shouldStickToBottom = useRef(true);
+  const threadRequestRef = useRef(0);
 
   useEffect(() => {
     const observer = new MutationObserver(() => setIsDarkMode(document.body.classList.contains("dark-mode")));
@@ -40,15 +43,20 @@ export default function BusinessChat() {
 
   useEffect(() => {
     if (!businessId || !recipientId) { setMessages([]); return; }
-    const loadThread = () => apiFetch(`/thread?u1=${encodeURIComponent(businessId)}&u2=${encodeURIComponent(recipientId)}`).then(async (response) => {
-      const data = await response.json();
-      if (response.status === 404) { setMessages([]); return; }
-      if (!response.ok) throw new Error(data.error || "Could not load this conversation");
-      setMessages(data.chat?.chats || []);
-    }).catch((error) => setStatus(error.message));
+    let active = true;
+    const loadThread = async () => {
+      const requestId = ++threadRequestRef.current;
+      try {
+        const response = await apiFetch(`/thread?u1=${encodeURIComponent(businessId)}&u2=${encodeURIComponent(recipientId)}`);
+        const data = await response.json();
+        if (response.status === 404) { if (active && requestId === threadRequestRef.current) setMessages([]); return; }
+        if (!response.ok) throw new Error(data.error || "Could not load this conversation");
+        if (active && requestId === threadRequestRef.current) setMessages(data.chat?.chats || []);
+      } catch (error) { if (active) setStatus(error.message); }
+    };
     loadThread();
     const poll = window.setInterval(loadThread, 2500);
-    return () => window.clearInterval(poll);
+    return () => { active = false; window.clearInterval(poll); };
   }, [businessId, recipientId]);
 
   useEffect(() => { if (shouldStickToBottom.current) messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
@@ -56,15 +64,19 @@ export default function BusinessChat() {
 
   const sendMessage = async (event) => {
     event.preventDefault();
-    if (!input.trim() || !businessId || !recipientId) return;
+    if (!input.trim() || !businessId || !recipientId || sending) return;
     setStatus("");
+    setSending(true);
     shouldStickToBottom.current = true;
+    threadRequestRef.current += 1;
     try {
       const response = await apiFetch("/find-create-contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ u1: businessId, u2: recipientId, user1_type: "business", user2_type: "individual", message: input.trim(), sender: businessId, receiver: recipientId }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Message could not be sent");
+      threadRequestRef.current += 1;
       setMessages(data.chat?.chats || []); setInput("");
     } catch (error) { setStatus(error.message); }
+    finally { setSending(false); }
   };
 
   const activeContact = contacts.find((contact) => contact.contactId === recipientId);
@@ -80,7 +92,7 @@ export default function BusinessChat() {
           <section className="business-chat-window">
             <header className="business-chat-window-header"><div className="contact-avatar large">{activeContact?.contactName?.[0] || "A"}</div><div><h2>{activeContact?.contactName || (recipientId ? "Applicant" : "Select a conversation")}</h2><small>{activeContact?.contactEmail || "Choose an applicant from your inbox"}</small></div></header>
             <div className="business-chat-messages" ref={messagesRef} onScroll={handleMessagesScroll}>{!recipientId ? <div className="empty-chat centered">Select a conversation to start messaging.</div> : messages.length === 0 ? <div className="empty-chat centered">No messages yet. Send the first reply.</div> : messages.map((message) => <div key={message.id} className={`chat-message-row ${String(message.source) === String(businessId) ? "mine" : "theirs"}`}><div className={`message-bubble ${String(message.source) === String(businessId) ? "mine" : "theirs"}`}><div>{message.message}</div><small>{new Date(message.timestamps).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</small></div></div>)}<div ref={messagesEndRef} /></div>
-            <form className="business-chat-composer" onSubmit={sendMessage}><input value={input} onChange={(event) => setInput(event.target.value)} placeholder={recipientId ? "Write a reply..." : "Select a conversation first"} disabled={!recipientId} /><button type="submit" disabled={!input.trim() || !recipientId}>Send</button></form>
+            <form className="business-chat-composer" onSubmit={sendMessage}><input value={input} onChange={(event) => setInput(event.target.value)} placeholder={recipientId ? "Write a reply..." : "Select a conversation first"} disabled={!recipientId || sending} /><button type="submit" disabled={!input.trim() || !recipientId || sending}>{sending ? "Sending..." : "Send"}</button></form>
           </section>
         </div>
       </div>
